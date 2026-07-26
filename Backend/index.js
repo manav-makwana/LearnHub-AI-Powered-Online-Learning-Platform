@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import { Server } from "socket.io";
 import http from "http";
 import connectIo from "./socket/socket.js";
+import owner from "./util/test.js";
 // routes
 import coursesrouter from "./routes/courses.route.js";
 import instructorrouter from "./routes/instructor.route.js";
@@ -93,6 +94,7 @@ app.use("/api/history", historyrouter);
 
 server.listen(Port, () => {
   console.log(`server is listening on port ${Port}`);
+  owner();
 });
 
 app.use(errorhandler);
