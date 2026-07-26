@@ -1,0 +1,78 @@
+.otp-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 50;
+}
+
+.otp-modal {
+  width: 420px;
+  background: white;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.otp-title {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.otp-input-group {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.otp-input {
+  width: 50px;
+  height: 55px;
+  text-align: center;
+  font-size: 22px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  outline: none;
+}
+
+.otp-input:focus {
+  border-color: black;
+}
+
+.otp-error {
+  color: red;
+  text-align: center;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.otp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.otp-back-btn,
+.otp-verify-btn {
+  padding: 10px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.otp-back-btn {
+  border: 1px solid #d1d5db;
+  background: white;
+}
+
+.otp-verify-btn {
+  border: none;
+  background: black;
+  color: white;
+}

@@ -1,0 +1,122 @@
+// data for category and subcategory
+export const data = [
+  {
+    name: "Development",
+    sub: [
+      "Web-Development",
+      "Mobile-Development",
+      "Game-Development",
+      "Programming-Languages",
+      "Database-Design-Development",
+      "Software-Testing",
+      "Software-Engineering",
+      "No-Code-Development",
+    ],
+  },
+  {
+    name: "Business",
+    sub: [
+      "Entrepreneurship",
+      "Communication",
+      "Management",
+      "Sales",
+      "Business-Strategy",
+      "Operations",
+      "Project-Management",
+      "Business-Law",
+    ],
+  },
+  {
+    name: "Finance-Accounting",
+    sub: [
+      "Accounting",
+      "Bookkeeping",
+      "Financial-Analysis",
+      "Investing-Trading",
+      "Taxes",
+      "Cryptocurrency",
+      "Finance-Fundamentals",
+    ],
+  },
+  {
+    name: "IT-Software",
+    sub: [
+      "IT-Certifications",
+      "Network-Security",
+      "Hardware",
+      "Operating-Systems",
+      "Cyber-Security",
+      "Technical-Support",
+      "DevOps",
+    ],
+  },
+  {
+    name: "Office-Productivity",
+    sub: [
+      "Microsoft-Excel",
+      "Microsoft-Word",
+      "Microsoft-PowerPoint",
+      "Google-Workspace",
+      "Apple-Productivity",
+      "SAP",
+      "Time-Management",
+    ],
+  },
+  {
+    name: "Design",
+    sub: [
+      "Graphic-Design",
+      "UI-UX-Design",
+      "Web-Design",
+      "Game-Design",
+      "3D-Animation",
+      "Design-Tools",
+      "Fashion-Design",
+    ],
+  },
+  {
+    name: "Marketing",
+    sub: [
+      "Digital-Marketing",
+      "SEO",
+      "Social-Media-Marketing",
+      "Branding",
+      "Marketing-Analytics",
+      "Affiliate-Marketing",
+      "Content-Marketing",
+    ],
+  },
+  {
+    name: "Photography-Video",
+    sub: [
+      "Digital-Photography",
+      "Photography-Tools",
+      "Video-Production",
+      "Video-Editing",
+      "Motion-Graphics",
+      "YouTube-Content-Creation",
+    ],
+  },
+  {
+    name: "Health-Fitness",
+    sub: [
+      "Fitness",
+      "Yoga",
+      "Nutrition",
+      "Mental-Health",
+      "Sports",
+      "Meditation",
+    ],
+  },
+  {
+    name: "Music",
+    sub: [
+      "Instruments",
+      "Music-Production",
+      "Music-Fundamentals",
+      "Vocal-Training",
+      "DJ",
+      "Music-Software",
+    ],
+  },
+];

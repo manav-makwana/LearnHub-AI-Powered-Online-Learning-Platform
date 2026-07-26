@@ -1,0 +1,318 @@
+import "./ShowCourse.css";
+import { useNavigate } from "react-router-dom";
+import api from "../../api/api";
+import { useEffect, useState } from "react";
+import { calculaterating } from "../../../public/function";
+import { useSelector } from "react-redux";
+import PasswordVerifyBox from "../PasswordVerify/PasswordVerifyBox";
+import { useDispatch } from "react-redux";
+import { setUserData } from "../../context/authSlice";
+
+export default function CourseShow({ course }) {
+  const [avgrating, setAvgrating] = useState(0);
+  const [raters, setRater] = useState(0);
+  const [purchase, setPurchase] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [openVerify, setOpenVerify] = useState(false);
+  const [ifInWishlist, setIfInWishlist] = useState(false);
+  const [Sections, setSections] = useState(0);
+  const [Lectures, setLectures] = useState(0);
+
+  const userData = useSelector((state) => state.auth.userData);
+
+  const userid = userData?._id || "";
+  const course_id = course._id;
+
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  // useEffect foe calculating avg rating and total raters
+  useEffect(() => {
+    if (course?.reviews) {
+      const { avgrating, raters } = calculaterating(course.reviews);
+      setAvgrating(avgrating);
+      setRater(raters);
+    }
+
+    setLectures(
+      course?.courseVideos?.reduce(
+        (acc, section) => acc + (section?.videos?.length || 0),
+        0,
+      ) || 0,
+    );
+    setSections(course?.courseVideos?.length || 0);
+  }, [course]);
+
+  // state for wishlist
+  useEffect(() => {
+    setIfInWishlist(
+      userData?.wishlist?.some(
+        (id) => id.toString() === course?._id?.toString(),
+      ) || false,
+    );
+  }, [userData, course]);
+
+  // already purchase or not
+  const alreadypurchase = async () => {
+    setLoading(true);
+    try {
+      const res = await api.post("/verification/verify_purchase", {
+        userid,
+        course_id,
+      });
+      if (res.data.purchased) {
+        setPurchase(true);
+      }
+      setLoading(false);
+    } catch (error) {
+      console.log(error);
+      setLoading(false);
+    }
+  };
+
+  // useEffect for already puchase
+  useEffect(() => {
+    if (!userid || !course_id) return;
+    alreadypurchase();
+  }, [userid, course_id]);
+
+  // handle delete
+  const handledelete = () => {
+    setOpenVerify(true);
+  };
+
+  const deleteCourse = async () => {
+    setLoading(true);
+    try {
+      const res = await api.delete(
+        `/instructor/deletecourse/${course._id}/${userid}`,
+      );
+
+      alert(res.data.message);
+      navigate("/instructor/dashboard");
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // admin delete
+  const handleadmindelete = async () => {
+    const isdelete = confirm("Are you sure to delete");
+    if (isdelete) {
+      setLoading(true);
+      try {
+        const res = await api.delete(`/admin/deletecourse/${course._id}`);
+        alert(res.data.message);
+        navigate("/instructor/dashboard");
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      return;
+    }
+  };
+
+  // handle edit
+  const handleedit = () => {
+    navigate(`/instructor/editcourse/${course._id}`);
+  };
+
+  // handle buy
+  const handlebuy = () => {
+    navigate(`/verifybuy/${course._id}`);
+  };
+
+  // handle course
+  const watchcourse = () => {
+    navigate(`/watchcourse/${course._id}`);
+  };
+
+  // handle backbutton
+  const backbtn = () => {
+    navigate("/explore");
+  };
+
+  // handle add to wishlist
+  const handleaddwishlist = async () => {
+    setLoading(true);
+    try {
+      const res = await api.post(
+        `/userinfo/addtowishlist/${course_id}/${userid}`,
+      );
+      if (res.data.success) {
+        alert(res.data.message);
+        setIfInWishlist(true);
+        dispatch(
+          setUserData({
+            ...userData,
+            wishlist: [...userData.wishlist, course_id],
+          }),
+        );
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // handle remove from wishlist
+  const handleremovewishlist = async () => {
+    setLoading(true);
+    try {
+      const res = await api.post(
+        `/userinfo/removefromwishlist/${course_id}/${userid}`,
+      );
+      if (res.data.success) {
+        alert(res.data.message);
+        setIfInWishlist(false);
+        dispatch(
+          setUserData({
+            ...userData,
+            wishlist: userData.wishlist.filter(
+              (id) => id.toString() !== course_id.toString(),
+            ),
+          }),
+        );
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      {/* Top Section */}
+      <div className="showcourse-hero">
+        <div className="showcourse-left">
+          <div className="showcourse-category">
+            <span>{course.category}&nbsp;&nbsp;&gt; </span>
+            <span> {course.subCategory}&nbsp;&nbsp;&gt;</span>
+            <span> {course.mainContent}</span>
+          </div>
+          <h1 className="showcourse-title">{course.title}</h1>
+
+          <p className="showcourse-desc">{course.description}</p>
+
+          <div className="creator">
+            Created by : <span>{course.created_by}</span>
+          </div>
+
+          <div className="showcourse-rating">
+            <span>Rate : {avgrating ? avgrating : 0} ⭐</span>
+            <span>({raters} raters) </span>
+          </div>
+
+          <div className="showcourse-meta">
+            <span>Sections : {Sections}</span>
+            <span>Lectures : {Lectures}</span>
+          </div>
+
+          <div className="showcourse-meta">
+            <span>Language: {course.language}</span>
+          </div>
+
+          <div className="course-date">
+            <span>Created on :</span>
+            <p>
+              {course.createdAt
+                ? new Date(course.createdAt).toLocaleString("en-GB")
+                : "Not available"}
+            </p>
+          </div>
+
+          <div className="course-date">
+            <span>Updated on :</span>
+            <p>
+              {course.updatedAt
+                ? new Date(course.updatedAt).toLocaleString("en-GB")
+                : "Not available"}
+            </p>
+          </div>
+
+          <div className="showbtn-group">
+            {userData?._id &&
+              (userData._id === course.owner || userData.role === "Admin") && (
+                <>
+                  <button className="showedit-btn" onClick={handleedit}>
+                    Edit
+                  </button>
+                  <button
+                    className="showdelete-btn"
+                    onClick={
+                      userData.role === "Admin"
+                        ? handleadmindelete
+                        : handledelete
+                    }
+                  >
+                    {loading ? "Deleting...." : "Delete"}
+                  </button>
+                </>
+              )}
+            <button className="showback-btn" onClick={backbtn}>
+              Back
+            </button>
+          </div>
+        </div>
+
+        {/* Right Card */}
+        <div className="showcourse-right">
+          <div className="showcourse-card">
+            <video
+              src={course.previewVideo ? course.previewVideo : null}
+              className="showcourse-preview"
+              controls
+              preload="metadata"
+            />
+
+            <div className="price-box">
+              <span className="discount">₹{course.Dprice}</span>
+              <span className="original">₹{course.Oprice}</span>
+            </div>
+
+            {purchase || userData.role === "Admin" ? (
+              <button className="buy-btn" onClick={watchcourse}>
+                Watch now
+              </button>
+            ) : (
+              <button className="buy-btn" onClick={handlebuy}>
+                Buy now
+              </button>
+            )}
+
+            {ifInWishlist ? (
+              <button
+                className="wishlist-btn remove"
+                onClick={
+                  userid ? handleremovewishlist : () => navigate("/login")
+                }
+                disabled={loading}
+              >
+                {loading ? "Processing..." : "Remove From Wishlist"}
+              </button>
+            ) : (
+              <button
+                className="wishlist-btn"
+                onClick={userid ? handleaddwishlist : () => navigate("/login")}
+                disabled={loading}
+              >
+                {loading ? "Processing..." : "Add to Wishlist"}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+      <PasswordVerifyBox
+        open={openVerify}
+        onClose={() => setOpenVerify(false)}
+        onSuccess={deleteCourse}
+      />
+    </>
+  );
+}

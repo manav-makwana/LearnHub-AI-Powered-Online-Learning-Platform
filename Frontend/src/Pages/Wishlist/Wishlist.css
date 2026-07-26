@@ -1,0 +1,162 @@
+.wishlist-page {
+  padding: 15px 4%;
+  background: #f8fafc;
+  min-height: 100vh;
+}
+
+.wishlist-pageheader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.wishlistback-btn {
+  background: white;
+  border: 2px solid #2563eb;
+  color: #2563eb;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wishlistback-btn:hover {
+  background: #2563eb;
+  color: white;
+}
+
+.wishlist-page h1 {
+  font-size: 42px;
+}
+
+/* grid */
+
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 30px;
+}
+
+/* card */
+
+.wishlist-card {
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+  transition: 0.3s;
+}
+
+.wishlist-card:hover {
+  transform: translateY(-8px);
+}
+
+/* image */
+
+.wishlist-img-box {
+  position: relative;
+}
+
+.wishlist-img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+}
+
+.discount-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: #dc2626;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* content */
+
+.wishlist-content {
+  padding: 24px;
+}
+
+.wishlist-content h2 {
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+
+.course-desc {
+  color: #64748b;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.creator {
+  font-weight: 600;
+  color: #2563eb;
+  margin-bottom: 14px;
+}
+
+/* rating */
+
+.rating-row {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+/* meta */
+
+.meta-row {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  color: #475569;
+}
+
+/* tags */
+
+.category-tags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.category-tags span {
+  background: #eef2ff;
+  color: #4338ca;
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-size: 14px;
+}
+
+/* price */
+
+.price-row {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.discount {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.original {
+  text-decoration: line-through;
+  color: gray;
+}
+
+/* buttons */
+
+.wishlist-actions {
+  display: flex;
+  gap: 14px;
+}

@@ -1,0 +1,173 @@
+.earningdash-container {
+  max-width: 1300px;
+  margin: auto;
+  padding: 0 25px;
+}
+
+.earningdash-title {
+  text-align: center;
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 35px;
+}
+
+.earningdash-summary-box {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+  margin-bottom: 50px;
+}
+
+.earningdash-summary-card {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  transition: 0.3s ease;
+}
+
+.earningdash-summary-card:hover {
+  transform: translateY(-6px);
+}
+
+.earningdash-summary-card h2 {
+  font-size: 18px;
+  color: #64748b;
+  margin-bottom: 15px;
+}
+
+.earningdash-summary-card h1 {
+  font-size: 34px;
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.earningdash-course-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 30px;
+  margin-bottom: 30px;
+}
+
+.earningdash-course-card {
+  display: grid;
+  grid-template-columns: 320px 1fr 220px;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e5e7eb;
+  transition: 0.3s ease;
+}
+
+.earningdash-course-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.12);
+}
+
+.earningdash-course-image {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 18px;
+}
+
+.earningdash-course-content {
+  padding: 0 30px;
+}
+
+.earningdash-course-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 20px;
+}
+
+.earningdash-course-info {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.earningdash-course-info-box {
+  background: #f8fafc;
+  padding: 14px 18px;
+  border-radius: 14px;
+}
+
+.earningdash-info-label {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.earningdash-info-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.earningdash-profit-box {
+  background: linear-gradient(135deg, #0f172a, #2563eb);
+  color: white;
+  padding: 20px;
+  border-radius: 20px;
+  text-align: center;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.earningdash-profit-box h3 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.earningdash-profit-box p {
+  font-size: 34px;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+
+.earningdash-buyers {
+  background: rgba(255, 255, 255, 0.15);
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.earningdash-loading {
+  text-align: center;
+  font-size: 18px;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+  .earningdash-course-card {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .earningdash-course-content {
+    padding: 0;
+  }
+
+  .earningdash-profit-box {
+    height: auto;
+  }
+}
+
+@media (max-width: 650px) {
+  .earningdash-course-info {
+    grid-template-columns: 1fr;
+  }
+
+  .earningdash-course-title {
+    font-size: 22px;
+  }
+}

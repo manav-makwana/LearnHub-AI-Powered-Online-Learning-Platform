@@ -1,0 +1,108 @@
+/* Main container */
+.main {
+  max-width: 100%;
+  margin:  auto;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.main-header{
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+/* Create course card */
+.course {
+  width: 80%;
+  margin: 0 auto;
+  padding: 20px 30px;
+  border-radius: 12px;
+  border: 1px solid #eee;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  transition: all 0.25s ease;
+}
+
+/* Hover effect */
+.course:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+/* Text */
+.course h3 {
+  font-size: 25px;
+  color: #444;
+}
+
+/* Add button */
+.course button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+/* Button hover */
+.course button:hover {
+  transform: scale(1.05);
+  background: linear-gradient(135deg, #4338ca, #4f46e5);
+}
+
+/* Section title */
+.title {
+  font-weight: 700;
+  margin: 20px 0 30px;
+  text-align: center;
+  font-size: 28px;
+  color: #333;
+}
+
+/* Course cards container (FIXED) */
+.show-course {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  justify-items: center;
+  padding: 20px 30px;
+}
+
+/* Card wrapper */
+.show-course div {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+/* Hover animation */
+.show-course div:hover {
+  transform: translateY(-5px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .course {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+
+  .course h3 {
+    font-size: 18px;
+  }
+
+  .course button {
+    width: 100%;
+  }
+
+  .main h1 {
+    font-size: 26px;
+  }
+}

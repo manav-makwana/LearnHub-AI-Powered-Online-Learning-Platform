@@ -1,0 +1,153 @@
+.commentshow-contaniter {
+  margin-top: 30px;
+  padding: 0 40px;
+  margin-bottom: 20px;
+}
+
+.commentshow-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.commentshow-header h3 {
+  font-size: 25px;
+  font-weight: 600;
+}
+
+/* Grid Layout - 2 per row */
+.commentshow-section {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+/* Card Style */
+.commentshow-body {
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  /* Overflow handling */
+  max-height: 180px;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Author Name */
+.review-author {
+  font-size: 13px;
+  font-weight: 500;
+  color: #888;
+  margin-bottom: 8px;
+}
+
+/* Hover effect */
+.commentshow-body:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+/* Comment text */
+.commentshow-body h4 {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Rating Styling */
+.review-rating {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #555;
+}
+
+/* Scrollbar styling (optional clean look) */
+.commentshow-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.commentshow-body::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+}
+
+/* Delete Button */
+.delete-btn2 {
+  padding: 6px 12px;
+  background-color: #ff4d4f;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.1s ease;
+  align-self: flex-end;
+}
+
+/* Hover */
+.delete-btn2:hover {
+  background-color: #d9363e;
+  transform: scale(1.05);
+}
+
+/* Active Click Effect */
+.delete-btn2:active {
+  transform: scale(0.95);
+}
+
+/* Like Dislike Row */
+.forlike {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Each action button */
+.forlike div,
+.fordislike {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Icons */
+.forlike svg,
+.fordislike svg {
+  font-size: 24px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.forlike svg:hover,
+.fordislike svg:hover {
+  transform: scale(1.15);
+}
+
+/* Like icon color when filled */
+.forlike .liked {
+  color: #1677ff;
+}
+
+/* Dislike icon color when filled */
+.fordislike .disliked {
+  color: #ff4d4f;
+}
+
+/* Responsive - 1 per row on small screens */
+@media (max-width: 768px) {
+  .commentshow-section {
+    grid-template-columns: 1fr;
+  }
+}

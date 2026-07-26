@@ -1,0 +1,162 @@
+/* AllUser.css */
+
+.alluser-container {
+  min-height: 100vh;
+  background: azure;
+  padding: 0 30px;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.alluser-header {
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.alluser-header h1 {
+  font-size: 2rem;
+  color: #1e293b;
+  font-weight: 700;
+  text-align: center;
+}
+
+.user-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 25px;
+}
+
+.user-card {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+  transition: 0.3s ease;
+  border: 1px solid #e2e8f0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.user-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+.user-top {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  padding: 25px;
+  display: flex;
+  justify-content: center;
+}
+
+.user-top img {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid white;
+  background: white;
+}
+
+.user-body {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.user-name {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.user-name h2 {
+  font-size: 1.3rem;
+  color: #0f172a;
+  margin-bottom: 5px;
+}
+
+.user-name p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.info-item {
+  background: #f8fafc;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #334155;
+  word-break: break-word;
+}
+
+.info-item span {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.user-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.edit-btn,
+.delete-btn {
+  flex: 1;
+  border: none;
+  padding: 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  transition: 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.edit-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.edit-btn:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.delete-btn {
+  background: #ef4444;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #dc2626;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .alluser-container {
+    padding: 15px;
+  }
+
+  .alluser-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .user-grid {
+    grid-template-columns: 1fr;
+  }
+}

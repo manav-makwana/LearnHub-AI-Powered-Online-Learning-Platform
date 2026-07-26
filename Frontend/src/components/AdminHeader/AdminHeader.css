@@ -1,0 +1,37 @@
+.adminbacktopage {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-top: 20px;
+  align-items: center;
+}
+
+.admindashboardback-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  margin-right: 10px;
+}
+
+.admindashboardback-btn:hover {
+  transform: scale(1.05);
+  background: linear-gradient(135deg, #4338ca, #4f46e5);
+}
+
+/* Dashboard title */
+.adminbacktopage h1 {
+  color: #222;
+  font-size: 40px;
+  text-align: center;
+  font-weight: 900;
+  margin-left: 40px;
+}
+
+.adminsidebar{
+  margin-left: 10px;
+}

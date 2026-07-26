@@ -1,0 +1,234 @@
+/* HERO SECTION */
+
+.showcourse-hero {
+  display: flex;
+  justify-content: space-between;
+  padding: 30px 4%;
+  background: #0f172a;
+  color: white;
+}
+
+/* LEFT SIDE */
+
+.showcourse-left {
+  width: 70%;
+}
+
+.showcourse-category {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 20px;
+  cursor: pointer;
+}
+.showcourse-title {
+  font-size: 40px;
+  margin-bottom: 15px;
+}
+
+.showcourse-desc {
+  font-size: 20px;
+  margin-bottom: 15px;
+  color: #cbd5f5;
+}
+
+.showcourse-rating {
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.creator {
+  margin-bottom: 15px;
+}
+
+.creator span {
+  color: #60a5fa;
+  cursor: pointer;
+  font-size: 25px;
+}
+
+.showcourse-meta {
+  margin-bottom: 15px;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  color: #cbd5f5;
+  font-size: 20px;
+}
+
+.course-date {
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 18px;
+}
+
+.course-date span {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.course-date p {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 17px;
+}
+
+/* RIGHT SIDE */
+
+.showcourse-right {
+  width: 30%;
+  display: flex;
+  justify-content: center;
+}
+
+.showcourse-card {
+  width: 100%;
+  max-width: 380px;
+  background: white;
+  color: black;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  position: sticky;
+  top: 20px;
+}
+
+/* VIDEO */
+
+.showcourse-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: black;
+  border-bottom: 1px solid #eee;
+}
+
+/* PRICE */
+
+.price-box {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.discount {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.original {
+  text-decoration: line-through;
+  color: gray;
+  font-size: 18px;
+}
+
+/* BUY BUTTON */
+
+.buy-btn {
+  width: 90%;
+  margin: 0 auto 20px auto;
+  display: block;
+  padding: 14px;
+  background: #7c3aed;
+  border: none;
+  color: white;
+  font-size: 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.buy-btn:hover {
+  background: #6d28d9;
+}
+
+.showbtn-group {
+  display: flex;
+  gap: 50px;
+  margin-top: 25px;
+}
+
+.showbtn-group button {
+  padding: 10px 18px;
+  font-size: 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+/* Edit */
+.showedit-btn {
+  background: #3b82f6;
+  color: white;
+}
+
+.showedit-btn:hover {
+  background: #2563eb;
+}
+
+/* Delete */
+.showdelete-btn {
+  background: #ef4444;
+  color: white;
+}
+
+.showdelete-btn:hover {
+  background: #dc2626;
+}
+
+.showback-btn {
+  background: #3b82f6;
+  color: white;
+}
+
+.showback-btn:hover {
+  background: #2563eb;
+}
+
+/* WISHLIST BUTTON */
+
+.wishlist-btn {
+  width: 90%;
+  margin: 0 auto 20px auto;
+  display: block;
+  padding: 14px;
+  background: white;
+  border: 2px solid #7c3aed;
+  color: #7c3aed;
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.wishlist-btn:hover {
+  background: #7c3aed;
+  color: white;
+}
+
+.wishlist-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.wishlist-btn.remove {
+  border: 2px solid #ef4444;
+  color: #ef4444;
+}
+
+.wishlist-btn.remove:hover {
+  background: #ef4444;
+  color: white;
+}
+
+.showcourse-card{
+  padding-bottom: 10px;
+}

@@ -1,0 +1,112 @@
+/* Menu button */
+.menu-btn{
+  width:50px;
+  height:50px;
+  border:none;
+  border-radius:12px;
+  background:#111827;
+  color:white;
+  font-size:28px;
+  cursor:pointer;
+  transition:.3s;
+  box-shadow:0 4px 12px rgba(0,0,0,.2);
+}
+
+.menu-btn:hover{
+  transform:scale(1.05);
+}
+
+
+/* Drawer */
+.drawer{
+  position:fixed;
+  top:0;
+  left:-300px;
+  width:280px;
+  height:100vh;
+  background:#0f172a;
+  color:white;
+  transition:.35s ease;
+  z-index:1000;
+  box-shadow:4px 0 20px rgba(0,0,0,.35);
+}
+
+.drawer.show{
+  left:0;
+}
+
+
+/* Header */
+.drawer-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.drawer-header h2{
+  margin:0;
+  font-size:24px;
+}
+
+.close-btn{
+  background-color:#0F172A;
+  border:none;
+  color:white;
+  font-size:28px;
+  cursor:pointer;
+}
+
+
+/* Menu list */
+.category-list{
+  list-style:none;
+  padding:20px 12px;
+  margin:0;
+}
+
+
+/* Menu items */
+.categorybox{
+  padding:15px 18px;
+  margin-bottom:12px;
+  border-radius:12px;
+  cursor:pointer;
+  font-size:18px;
+  transition:.3s;
+}
+
+.categorybox:hover{
+  background:#1e293b;
+  transform:translateX(5px);
+}
+
+
+/* Active page */
+.categorybox.active{
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+  font-weight:600;
+  box-shadow:0 4px 14px rgba(99,102,241,.4);
+}
+
+
+/* Overlay */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  z-index:999;
+}
+
+
+/* Mobile */
+@media(max-width:768px){
+  .drawer{
+    width:250px;
+  }
+
+  .categorybox{
+    font-size:16px;
+  }
+}
