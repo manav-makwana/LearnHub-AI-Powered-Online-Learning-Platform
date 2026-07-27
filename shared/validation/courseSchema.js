@@ -19,7 +19,7 @@ export const courseSchema = z
 
     subCategory: z.string().min(1, "Select subcategory"),
 
-    mainContent: z.string().trim().min(10, "Main content is required"),
+    mainContent: z.string().trim().min(5, "Main content is required"),
 
     language: z.string().min(1, "Language is required"),
 

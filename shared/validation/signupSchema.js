@@ -1,5 +1,3 @@
-// src/validation/signupSchema.js
-
 import { z } from "zod";
 
 export const signupSchema = z.object({
@@ -18,4 +16,8 @@ export const signupSchema = z.object({
     .regex(/[a-z]/, "Password must contain at least one lowercase letter")
     .regex(/[0-9]/, "Password must contain at least one number")
     .regex(/[@$!%*?&]/, "Password must contain at least one special character"),
+
+  role: z.enum(["User", "Admin"], {
+    error: "Please select a valid role",
+  }),
 });

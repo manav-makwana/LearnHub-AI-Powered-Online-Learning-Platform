@@ -1,9 +1,12 @@
 import Course from "../Models/course.js";
 import User from "../Models/user.js";
-import Purchase from "../Models/purchase.js"
+import Purchase from "../Models/purchase.js";
 import { GivePublicId, DeletePublicId } from "../util/CloudnaryDelete.js";
 
 export const addcourse = async (req, res) => {
+  console.log(req);
+  console.log(req.files);
+
   try {
     const {
       title,
@@ -341,4 +344,3 @@ export const courseAllDetail = async (req, res) => {
     });
   }
 };
-

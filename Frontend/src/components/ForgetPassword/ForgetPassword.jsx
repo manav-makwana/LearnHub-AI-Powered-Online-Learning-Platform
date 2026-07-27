@@ -1,7 +1,7 @@
 import "./ForgetPassword.css";
 import { useState } from "react";
 import api from "../../api/api";
-import { emailSchema, passwordSchema } from "../../validation/passwordSchema";
+import { emailSchema, passwordSchema } from "../../../../shared/validation/passwordSchema";
 
 export default function ForgetPassword({ handleforgetpass }) {
   const [step1, setStep1] = useState(true);
@@ -53,6 +53,7 @@ export default function ForgetPassword({ handleforgetpass }) {
 
   const handlesubmit = async () => {
     const result = passwordSchema.safeParse({
+      email,
       oldPassword,
       newPassword,
     });

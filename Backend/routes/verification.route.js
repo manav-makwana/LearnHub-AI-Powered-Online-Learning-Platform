@@ -10,6 +10,8 @@ import {
   exist_email,
   change_password,
 } from "../controllers/verification.controller.js";
+import validateSchema from "../Middleware/validateSchema.js";
+import { passwordSchema } from "../../shared/validation/passwordSchema.js";
 
 router.post("/send_otp", WrapAsync(send_otp));
 
@@ -21,6 +23,10 @@ router.post("/verify_purchase", verifytoken, WrapAsync(verify_purchase));
 
 router.post("/exist_email", WrapAsync(exist_email));
 
-router.post("/change_password", WrapAsync(change_password));
+router.post(
+  "/change_password",
+  validateSchema(passwordSchema),
+  WrapAsync(change_password),
+);
 
 export default router;

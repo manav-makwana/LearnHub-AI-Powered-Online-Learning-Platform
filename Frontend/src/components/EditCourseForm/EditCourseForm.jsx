@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import { data } from "../../../public/data";
 import React from "react";
-import { courseSchema, sectionSchema } from "../../validation/courseSchema";
+import { courseSchema, sectionSchema } from "../../../../shared/validation/courseSchema";
 
 export default function EditCourseForm() {
   // extract id from URL

@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { login } from "../../context/authSlice.js";
 import { ForgetPassword } from "../../components/index.js";
-import { loginSchema } from "../../validation/loginSchema";
+import { loginSchema } from "../../../../shared/validation/loginSchema.js";
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -43,9 +43,12 @@ export default function Login() {
     const result = loginSchema.safeParse(formData);
 
     if (!result.success) {
-      result.error.issues.forEach((issue) => {
-        toast.error(issue.message);
+      let fieldErrors = {};
+      result.error.issues.forEach((err) => {
+        fieldErrors = err.message;
       });
+
+      alert(fieldErrors);
       return;
     }
 

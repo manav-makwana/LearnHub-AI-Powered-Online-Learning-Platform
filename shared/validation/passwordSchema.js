@@ -6,7 +6,10 @@ export const emailSchema = z.object({
 
 export const passwordSchema = z
   .object({
-    oldPassword: z.string().min(1, "Current password is required"),
+
+    email: z.string().trim().email("Please enter a valid email address"),
+
+    oldPassword: z.string().min(8, "Current password is required"),
 
     newPassword: z
       .string()

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import "./UpdateProfileForm.css";
+import { profileSchema } from "../../../../shared/validation/profileSchema";
 
 export default function UpdateProfileForm() {
   const { id: userid } = useParams();
@@ -67,6 +68,10 @@ export default function UpdateProfileForm() {
 
   // Update profile
   const handleSubmit = async (e) => {
+    setErrors({});
+    setLoading(true);
+    e.preventDefault();
+
     const validation = profileSchema.safeParse({
       ...profile,
       number: String(profile.number),
@@ -75,17 +80,15 @@ export default function UpdateProfileForm() {
     if (!validation.success) {
       const fieldErrors = {};
 
-      validation.error.errors.forEach((err) => {
+      validation.error.issues.forEach((err) => {
         fieldErrors[err.path[0]] = err.message;
       });
 
       setErrors(fieldErrors);
+      setLoading(false);
       return;
     }
 
-    setErrors({});
-    setLoading(true);
-    e.preventDefault();
     try {
       const formData = new FormData();
 
@@ -127,72 +130,81 @@ export default function UpdateProfileForm() {
       <form onSubmit={handleSubmit} className="update-profile-form">
         <fieldset disabled={loading}>
           <label htmlFor="firstname">First Name : </label>
-          <input
-            type="text"
-            name="firstname"
-            id="firstname"
-            placeholder="First Name"
-            value={profile.firstname}
-            onChange={handleChange}
-          />
-          {errors.firstname && <p className="error">{errors.firstname}</p>}
+          <div className="input-group">
+            <input
+              type="text"
+              name="firstname"
+              id="firstname"
+              placeholder="First Name"
+              value={profile.firstname}
+              onChange={handleChange}
+            />
+            {errors.firstname && <p className="error">{errors.firstname}</p>}
+          </div>
 
           <label htmlFor="lastname">Last Name : </label>
-          <input
-            type="text"
-            name="lastname"
-            id="lastname"
-            placeholder="Last Name"
-            value={profile.lastname}
-            onChange={handleChange}
-          />
-          {errors.lastname && <p className="error">{errors.lastname}</p>}
+          <div className="input-group">
+            <input
+              type="text"
+              name="lastname"
+              id="lastname"
+              placeholder="Last Name"
+              value={profile.lastname}
+              onChange={handleChange}
+            />
+            {errors.lastname && <p className="error">{errors.lastname}</p>}
+          </div>
 
           <label htmlFor="middlename">Middle Name : </label>
-          <input
-            type="text"
-            name="middlename"
-            id="middlename"
-            placeholder="Middle Name"
-            value={profile.middlename}
-            onChange={handleChange}
-          />
-          {errors.middlename && <p className="error">{errors.middlename}</p>}
-
+          <div className="input-group">
+            <input
+              type="text"
+              name="middlename"
+              id="middlename"
+              placeholder="Middle Name"
+              value={profile.middlename}
+              onChange={handleChange}
+            />
+            {errors.middlename && <p className="error">{errors.middlename}</p>}
+          </div>
           <label htmlFor="number">Phone Number</label>
-          <input
-            type="number"
-            name="number"
-            id="number"
-            placeholder="Phone Number"
-            value={profile.number}
-            onChange={handleChange}
-          />
-          {errors.number && <p className="error">{errors.number}</p>}
-
+          <div className="input-group">
+            <input
+              type="number"
+              name="number"
+              id="number"
+              placeholder="Phone Number"
+              value={profile.number}
+              onChange={handleChange}
+            />
+            {errors.number && <p className="error">{errors.number}</p>}
+          </div>
           <label htmlFor="gender">Gender : </label>
-          <select
-            name="gender"
-            id="gender"
-            value={profile.gender}
-            onChange={handleChange}
-          >
-            <option value="">select gender</option>
-            <option value="male">Male</option>
-            <option value="female">Femlae</option>
-            <option value="other">Other</option>
-          </select>
-          {errors.gender && <p className="error">{errors.gender}</p>}
-
+          <div className="input-group">
+            <select
+              name="gender"
+              id="gender"
+              value={profile.gender}
+              onChange={handleChange}
+            >
+              <option value="">select gender</option>
+              <option value="male">Male</option>
+              <option value="female">Femlae</option>
+              <option value="other">Other</option>
+            </select>
+            {errors.gender && <p className="error">{errors.gender}</p>}
+          </div>
           <label htmlFor="birthDate">Birth Date : </label>
-          <input
-            type="date"
-            name="birthDate"
-            id="birthDate"
-            value={profile.birthDate}
-            onChange={handleChange}
-          />
-          {errors.birthDate && <p className="error">{errors.birthDate}</p>}
+          <div className="input-group">
+            <input
+              type="date"
+              name="birthDate"
+              id="birthDate"
+              value={profile.birthDate}
+              onChange={handleChange}
+            />
+            {errors.birthDate && <p className="error">{errors.birthDate}</p>}
+          </div>
 
           <div className="image-preview-box">
             <h3>Current Profile Photo : </h3>
@@ -209,25 +221,27 @@ export default function UpdateProfileForm() {
           />
 
           <label htmlFor="bio">bio : </label>
-          <textarea
-            name="bio"
-            id="bio"
-            placeholder="Write your bio"
-            value={profile.bio}
-            onChange={handleChange}
-          />
-          {errors.bio && <p className="error">{errors.bio}</p>}
-
+          <div className="input-group">
+            <textarea
+              name="bio"
+              id="bio"
+              placeholder="Write your bio"
+              value={profile.bio}
+              onChange={handleChange}
+            />
+            {errors.bio && <p className="error">{errors.bio}</p>}
+          </div>
           <label htmlFor="address">Address : </label>
-          <textarea
-            name="address"
-            id="address"
-            placeholder="Write your address"
-            value={profile.address}
-            onChange={handleChange}
-          />
-          {errors.address && <p className="error">{errors.address}</p>}
-          
+          <div className="input-group">
+            <textarea
+              name="address"
+              id="address"
+              placeholder="Write your address"
+              value={profile.address}
+              onChange={handleChange}
+            />
+            {errors.address && <p className="error">{errors.address}</p>}
+          </div>
         </fieldset>
         <button type="button" disabled={loading} onClick={handleback}>
           Back

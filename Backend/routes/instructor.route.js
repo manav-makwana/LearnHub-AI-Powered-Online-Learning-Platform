@@ -9,26 +9,21 @@ import {
   editcourse,
   editcourseinfo,
   instructorinfo,
-  courseAllDetail
+  courseAllDetail,
 } from "../controllers/instructor.controller.js";
+import validateSchema from "../Middleware/validateSchema.js";
+import { courseSchema } from "../../shared/validation/courseSchema.js";
 
 // add new course route
 router.post(
   "/addcourse",
-  (req, res, next) => {
-    console.log("REQUEST HIT");
-    next();
-  },
   verifytoken,
   upload.fields([
     { name: "image", maxCount: 1 },
     { name: "previewVideo", maxCount: 1 },
     { name: "videos", maxCount: 10 },
   ]),
-  (req, res, next) => {
-    console.log("REQUEST go to ");
-    next();
-  },
+  validateSchema(courseSchema),
   WrapAsync(addcourse),
 );
 
@@ -45,19 +40,12 @@ router.get("/editcourse/:id", verifytoken, WrapAsync(editcourseinfo));
 router.post(
   "/editcourse/:id",
   verifytoken,
-  (req, res, next) => {
-    console.log("REQUEST HIT");
-    next();
-  },
   upload.fields([
     { name: "image", maxCount: 1 },
     { name: "previewVideo", maxCount: 1 },
     { name: "videos", maxCount: 10 },
   ]),
-  (req, res, next) => {
-    console.log("REQUEST go to ");
-    next();
-  },
+  validateSchema(courseSchema),
   WrapAsync(editcourse),
 );
 

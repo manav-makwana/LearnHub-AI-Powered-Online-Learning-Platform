@@ -3,7 +3,10 @@ import { useNavigate } from "react-router-dom";
 import "./AddCourseForm.css";
 import api from "../../api/api";
 import { data } from "../../../public/data";
-import { courseSchema, sectionSchema } from "../../validation/courseSchema";
+import {
+  courseSchema,
+  sectionSchema,
+} from "../../../../shared/validation/courseSchema";
 
 export default function AddCourseForm() {
   const [courseData, setCourseData] = useState({
@@ -114,18 +117,20 @@ export default function AddCourseForm() {
       const fieldErrors = {};
 
       if (!courseResult.success) {
-        courseResult.error.errors.forEach((err) => {
+        courseResult.error.issues.forEach((err) => {
           fieldErrors[err.path.join(".")] = err.message;
         });
       }
 
       if (!sectionResult.success) {
-        sectionResult.error.errors.forEach((err) => {
+        sectionResult.error.issues.forEach((err) => {
           fieldErrors[err.path.join(".")] = err.message;
         });
       }
 
       setErrors(fieldErrors);
+      console.log(fieldErrors);
+
       return;
     }
 
@@ -175,7 +180,8 @@ export default function AddCourseForm() {
       setLoading(false);
       navigate("/instructor/dashboard");
     } catch (error) {
-      console.log("FRONTEND ERROR:", error.response?.data?.message);
+      console.log(error.response?.data);
+      console.log(error.response?.status);
       alert(error.response?.data?.message || "Upload failed");
     } finally {
       setLoading(false);
@@ -262,6 +268,9 @@ export default function AddCourseForm() {
                   onChange={handleChange}
                   required
                 />
+                {errors.created_by && (
+                  <p className="error">{errors.created_by}</p>
+                )}
               </div>
 
               {/* image */}
@@ -359,6 +368,9 @@ export default function AddCourseForm() {
                   onChange={handleChange}
                   required
                 />
+                {errors.created_by && (
+                  <p className="error">{errors.mainContent}</p>
+                )}
               </div>
 
               {/* language */}
@@ -398,26 +410,41 @@ export default function AddCourseForm() {
 
               {/* section */}
               {sections.map((section, sIndex) => (
-                <div key={sIndex} className="section-box">
+                <div
+                  key={sIndex}
+                  className={`section-box ${
+                    errors[`${sIndex}.videos`] ||
+                    errors[`${sIndex}.sectionTitle`]
+                      ? "input-error"
+                      : ""
+                  }`}
+                >
                   <div className="section-header">
                     <span className="secIndex">{sIndex + 1}</span>
-                    <input
-                      placeholder="Section Title"
-                      value={section.sectionTitle}
-                      className="sectioninput"
-                      onChange={(e) =>
-                        updateSectionTitle(sIndex, e.target.value)
-                      }
-                      required
-                    />
-                    {errors[`0.sectionTitle`] && (
-                      <p className="error">{errors[`0.sectionTitle`]}</p>
-                    )}
+
+                    <div className="section-title-wrapper">
+                      <input
+                        placeholder="Section Title"
+                        value={section.sectionTitle}
+                        className={`sectioninput ${
+                          errors[`${sIndex}.sectionTitle`] ? "input-error" : ""
+                        }`}
+                        onChange={(e) =>
+                          updateSectionTitle(sIndex, e.target.value)
+                        }
+                      />
+
+                      {errors[`${sIndex}.sectionTitle`] && (
+                        <p className="error">
+                          {errors[`${sIndex}.sectionTitle`]}
+                        </p>
+                      )}
+                    </div>
+
                     <button
                       type="button"
                       className="secdelete-btn"
                       onClick={() => sectiondelete(sIndex)}
-                      disabled={loading}
                     >
                       🗑 Delete
                     </button>
@@ -427,42 +454,70 @@ export default function AddCourseForm() {
                     type="button"
                     className="addbutton"
                     onClick={() => addVideo(sIndex)}
-                    disabled={loading}
                   >
                     Add Video
                   </button>
 
-                  {/* section video */}
+                  {/* Show section videos error */}
+                  {errors[`${sIndex}.videos`] && (
+                    <p className="error">{errors[`${sIndex}.videos`]}</p>
+                  )}
+
                   {section.videos.map((video, vIndex) => (
                     <div key={vIndex} className="video-row">
                       <span className="videoIndex">{vIndex + 1}</span>
-                      <input
-                        className="sectionvideo"
-                        placeholder="Video Title"
-                        onChange={(e) =>
-                          updateVideo(sIndex, vIndex, "title", e.target.value)
-                        }
-                        required
-                      />
-                      {errors[`0.videos.0.title`] && (
-                        <p className="error">{errors[`0.videos.0.title`]}</p>
-                      )}
 
-                      <input
-                        type="file"
-                        className="sectionvideo"
-                        accept="video/*"
-                        onChange={(e) =>
-                          updateVideo(sIndex, vIndex, "file", e.target.files[0])
-                        }
-                        required
-                      />
+                      <div className="video-input-group">
+                        <input
+                          placeholder="Video Title"
+                          value={video.title}
+                          className={`sectionvideo ${
+                            errors[`${sIndex}.videos.${vIndex}.title`]
+                              ? "input-error"
+                              : ""
+                          }`}
+                          onChange={(e) =>
+                            updateVideo(sIndex, vIndex, "title", e.target.value)
+                          }
+                        />
+
+                        {errors[`${sIndex}.videos.${vIndex}.title`] && (
+                          <p className="error">
+                            {errors[`${sIndex}.videos.${vIndex}.title`]}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="video-input-group">
+                        <input
+                          type="file"
+                          accept="video/*"
+                          className={`sectionvideo ${
+                            errors[`${sIndex}.videos.${vIndex}.file`]
+                              ? "input-error"
+                              : ""
+                          }`}
+                          onChange={(e) =>
+                            updateVideo(
+                              sIndex,
+                              vIndex,
+                              "file",
+                              e.target.files[0],
+                            )
+                          }
+                        />
+
+                        {errors[`${sIndex}.videos.${vIndex}.file`] && (
+                          <p className="error">
+                            {errors[`${sIndex}.videos.${vIndex}.file`]}
+                          </p>
+                        )}
+                      </div>
 
                       <button
                         type="button"
                         className="vidremove-btn"
                         onClick={() => videoremove(sIndex, vIndex)}
-                        disabled={loading}
                       >
                         ✖ Remove
                       </button>
@@ -479,6 +534,7 @@ export default function AddCourseForm() {
               >
                 Add Section
               </button>
+              {errors[""] && <p className="error">{errors[""]}</p>}
             </div>
           </fieldset>
           <div className="formbuttons">
