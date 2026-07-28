@@ -5,7 +5,10 @@ import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import { data } from "../../../public/data";
 import React from "react";
-import { courseSchema, sectionSchema } from "../../../../shared/validation/courseSchema";
+import {
+  editCourseSchema,
+  editSectionSchema,
+} from "../../../../shared/validation/EditCourseSchema/EditCourseSchemaFrontend";
 
 export default function EditCourseForm() {
   // extract id from URL
@@ -16,12 +19,12 @@ export default function EditCourseForm() {
     created_by: "",
     Oprice: "",
     Dprice: "",
-    image: null,
+    image: undefined,
     category: "",
     subCategory: "",
     mainContent: "",
     language: "",
-    previewVideo: null,
+    previewVideo: undefined,
   });
 
   const [sections, setSections] = useState([]);
@@ -63,7 +66,7 @@ export default function EditCourseForm() {
           title: video.title,
           order: video.order,
           lectureUrl: video.lectureUrl,
-          file: null,
+          file: undefined,
         })),
       }));
 
@@ -184,8 +187,8 @@ export default function EditCourseForm() {
   const handelsubmit = async (e) => {
     e.preventDefault();
 
-    const courseResult = courseSchema.safeParse(courseData);
-    const sectionResult = sectionSchema.safeParse(sections);
+    const courseResult = editCourseSchema.safeParse(courseData);
+    const sectionResult = editSectionSchema.safeParse(sections);
 
     if (!courseResult.success || !sectionResult.success) {
       const validationErrors = {};
@@ -203,6 +206,9 @@ export default function EditCourseForm() {
       }
 
       setErrors(validationErrors);
+      console.log(validationErrors);
+
+      alert("some thing went wrong please check and try again!");
       return;
     }
 
@@ -304,6 +310,9 @@ export default function EditCourseForm() {
                   onChange={handleChange}
                   required
                 />
+                {errors.description && (
+                  <p className="error">{errors.description}</p>
+                )}
               </div>
 
               <div className="editform-group">
@@ -316,6 +325,9 @@ export default function EditCourseForm() {
                   onChange={handleChange}
                   required
                 />
+                {errors.created_by && (
+                  <p className="error">{errors.created_by}</p>
+                )}
               </div>
 
               <div className="editform-group">
@@ -419,6 +431,9 @@ export default function EditCourseForm() {
                   onChange={handleChange}
                   required
                 />
+                {errors.created_by && (
+                  <p className="error">{errors.mainContent}</p>
+                )}
               </div>
 
               <div className="editform-group">
@@ -432,6 +447,7 @@ export default function EditCourseForm() {
                   onChange={handleChange}
                   required
                 />
+                {errors.language && <p className="error">{errors.language}</p>}
               </div>
 
               <div className="editform-group">
@@ -461,7 +477,15 @@ export default function EditCourseForm() {
             >
               <h3 className="course-sections-title">Course Sections</h3>
               {sections.map((section, sIndex) => (
-                <div key={sIndex} className="section-box">
+                <div
+                  key={sIndex}
+                  className={`section-box ${
+                    errors[`${sIndex}.videos`] ||
+                    errors[`${sIndex}.sectionTitle`]
+                      ? "input-error"
+                      : ""
+                  }`}
+                >
                   <React.Fragment key={sIndex}>
                     <div className="mainheading">Section {sIndex + 1} </div>
                     <div className="section-header">
@@ -470,12 +494,20 @@ export default function EditCourseForm() {
                         <input
                           value={section.sectionTitle}
                           placeholder="Section title"
+                          className={
+                            errors[`${sIndex}.sectionTitle`]
+                              ? "input-error"
+                              : ""
+                          }
                           onChange={(e) =>
                             updateSectionTitle(sIndex, e.target.value)
                           }
                         />
-                        {errors[`0.sectionTitle`] && (
-                          <p className="error">{errors[`0.sectionTitle`]}</p>
+
+                        {errors[`${sIndex}.sectionTitle`] && (
+                          <p className="error">
+                            {errors[`${sIndex}.sectionTitle`]}
+                          </p>
                         )}
                       </div>
                       <div className="section-actions">
@@ -487,6 +519,9 @@ export default function EditCourseForm() {
                         >
                           Add Video
                         </button>
+                        {errors[`${sIndex}.videos`] && (
+                          <p className="error">{errors[`${sIndex}.videos`]}</p>
+                        )}
                         <button
                           type="button"
                           className="delete-section-btn"
@@ -510,6 +545,11 @@ export default function EditCourseForm() {
                             <input
                               value={video.title}
                               placeholder="Video title"
+                              className={
+                                errors[`${sIndex}.videos.${vIndex}.title`]
+                                  ? "input-error"
+                                  : ""
+                              }
                               onChange={(e) =>
                                 updateVideo(
                                   sIndex,
@@ -519,9 +559,10 @@ export default function EditCourseForm() {
                                 )
                               }
                             />
-                            {errors[`0.videos.0.title`] && (
+
+                            {errors[`${sIndex}.videos.${vIndex}.title`] && (
                               <p className="error">
-                                {errors[`0.videos.0.title`]}
+                                {errors[`${sIndex}.videos.${vIndex}.title`]}
                               </p>
                             )}
                           </div>
@@ -547,7 +588,12 @@ export default function EditCourseForm() {
                           <input
                             type="file"
                             accept="video/*"
-                            id="newvideo"
+                            id={`newvideo-${sIndex}-${vIndex}`}
+                            className={
+                              errors[`${sIndex}.videos.${vIndex}.file`]
+                                ? "input-error"
+                                : ""
+                            }
                             onChange={(e) =>
                               updateVideo(
                                 sIndex,
@@ -557,6 +603,12 @@ export default function EditCourseForm() {
                               )
                             }
                           />
+
+                          {errors[`${sIndex}.videos.${vIndex}.file`] && (
+                            <p className="error">
+                              {errors[`${sIndex}.videos.${vIndex}.file`]}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <hr />
@@ -573,6 +625,7 @@ export default function EditCourseForm() {
               >
                 Add Section
               </button>
+              {errors[""] && <p className="error">{errors[""]}</p>}
             </div>
           </fieldset>
 

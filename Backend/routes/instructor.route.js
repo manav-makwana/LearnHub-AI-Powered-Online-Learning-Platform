@@ -12,7 +12,10 @@ import {
   courseAllDetail,
 } from "../controllers/instructor.controller.js";
 import validateSchema from "../Middleware/validateSchema.js";
-import { courseSchema } from "../../shared/validation/courseSchema.js";
+import {
+  courseSchema,
+  sectionSchema,
+} from "../../shared/validation/AddCourseSchema/courseSchemaBackend.js";
 
 // add new course route
 router.post(
@@ -24,6 +27,7 @@ router.post(
     { name: "videos", maxCount: 10 },
   ]),
   validateSchema(courseSchema),
+  validateSchema(sectionSchema),
   WrapAsync(addcourse),
 );
 
@@ -45,7 +49,6 @@ router.post(
     { name: "previewVideo", maxCount: 1 },
     { name: "videos", maxCount: 10 },
   ]),
-  validateSchema(courseSchema),
   WrapAsync(editcourse),
 );
 

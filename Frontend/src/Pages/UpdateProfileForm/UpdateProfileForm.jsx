@@ -68,10 +68,7 @@ export default function UpdateProfileForm() {
 
   // Update profile
   const handleSubmit = async (e) => {
-    setErrors({});
-    setLoading(true);
     e.preventDefault();
-
     const validation = profileSchema.safeParse({
       ...profile,
       number: String(profile.number),
@@ -88,6 +85,8 @@ export default function UpdateProfileForm() {
       setLoading(false);
       return;
     }
+    setErrors({});
+    setLoading(true);
 
     try {
       const formData = new FormData();

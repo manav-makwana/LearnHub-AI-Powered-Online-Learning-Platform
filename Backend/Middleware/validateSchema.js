@@ -1,7 +1,23 @@
 const validateSchema = (schema) => {
   return (req, res, next) => {
-    const result = schema.safeParse(req.body);
+    const data = {
+      ...req.body,
+    };
+
+    if (req.files) {
+      Object.keys(req.files).forEach((key) => {
+        if (req.files[key].length === 1) {
+          data[key] = req.files[key][0];
+        } else {
+          data[key] = req.files[key];
+        }
+      });
+    }
+
+    const result = schema.safeParse(data);
+
     console.log(result);
+    
 
     if (!result.success) {
       return res.status(400).json({
@@ -9,11 +25,8 @@ const validateSchema = (schema) => {
         errors: result.error.flatten().fieldErrors,
       });
     }
-    console.log("by pass djkn");
-    
-    // Use validated data
-    req.body = result.data;
 
+    req.body = result.data;
     next();
   };
 };

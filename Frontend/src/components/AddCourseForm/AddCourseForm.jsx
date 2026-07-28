@@ -6,7 +6,7 @@ import { data } from "../../../public/data";
 import {
   courseSchema,
   sectionSchema,
-} from "../../../../shared/validation/courseSchema";
+} from "../../../../shared/validation/AddCourseSchema/courseSchemaFrontend";
 
 export default function AddCourseForm() {
   const [courseData, setCourseData] = useState({
@@ -129,8 +129,7 @@ export default function AddCourseForm() {
       }
 
       setErrors(fieldErrors);
-      console.log(fieldErrors);
-
+      alert("some thing went wrong please check and try again!");
       return;
     }
 
@@ -284,6 +283,7 @@ export default function AddCourseForm() {
                   required
                   accept="image/*"
                 />
+                {errors.image && <p className="error">{errors.image}</p>}
               </div>
 
               {/* original and discounted price */}
@@ -385,6 +385,9 @@ export default function AddCourseForm() {
                   onChange={handleChange}
                   required
                 />
+                {errors.language && (
+                  <p className="error">{errors.language}</p>
+                )}
               </div>
 
               {/* preview video */}
@@ -398,6 +401,7 @@ export default function AddCourseForm() {
                   onChange={handleChange}
                   required
                 />
+                {errors.previewVideo && <p className="error">{errors.previewVideo}</p>}
               </div>
             </div>
 

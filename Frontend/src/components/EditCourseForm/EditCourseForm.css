@@ -127,6 +127,8 @@ input[type="file"] {
 .section-header {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
 }
 
 .section-header span {
@@ -158,8 +160,9 @@ input[type="file"] {
 /* top section buttons */
 .section-actions {
   display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .section-actions button {
@@ -169,6 +172,7 @@ input[type="file"] {
   font-weight: 600;
   cursor: pointer;
   transition: 0.25s;
+  width: 180px;
 }
 
 .add-video-btn {
@@ -195,14 +199,16 @@ input[type="file"] {
 
 .videos-header {
   display: flex;
-  gap: 10px;
   justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
 }
 
-.videos-header div {
+.videos-header > div {
+  flex: 1;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 6px;
 }
 
 /* video card */
@@ -221,15 +227,20 @@ input[type="file"] {
 
 .video-inputs {
   display: flex;
-  gap: 10px;
-  margin-bottom: 16px;
-  margin-top: 16px;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0;
+  width: 100%;
 }
 
 .video-inputs label {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
+}
+
+.video-inputs input[type="file"] {
+  width: 100%;
 }
 
 /* video title */
@@ -293,6 +304,12 @@ input[type="file"] {
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
 }
 
+.add-section-btn + .error {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
 /* Bottom navigation buttons */
 .formbuttons {
   display: flex;
@@ -347,29 +364,44 @@ h3 {
 }
 
 .error {
-  color: #dc2626;
+  display: block;
+  width: 100%;
+  color: #e63946;
   font-size: 13px;
-  margin-top: 4px;
   font-weight: 500;
+  margin-top: 5px;
+  line-height: 1.3;
+}
+
+/* Red border for invalid inputs */
+.input-error {
+  border: 2px solid #dc2626 !important;
+  background: #fef2f2;
+}
+
+.input-error:focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15) !important;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .form-container {
-    margin: 20px;
-    padding: 20px;
+  .section-header,
+  .videos-header {
+    flex-direction: column;
   }
 
-  .form-row {
-    grid-template-columns: 1fr;
+  .section-actions {
+    width: 100%;
+    align-items: stretch;
   }
 
-  .preview-image,
-  .preview-video {
-    max-width: 100%;
+  .section-actions button,
+  .remove-video-btn {
+    width: 100%;
   }
 
-  .form-title {
-    font-size: 24px;
+  .video-inputs {
+    width: 100%;
   }
 }
