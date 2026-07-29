@@ -2,11 +2,9 @@ import Course from "../Models/course.js";
 import User from "../Models/user.js";
 import Purchase from "../Models/purchase.js";
 import { GivePublicId, DeletePublicId } from "../util/CloudnaryDelete.js";
+import { editSectionSchema } from "../../shared/validation/EditCourseSchema/EditCourseSchemaBackend.js";
 
 export const addcourse = async (req, res) => {
-  console.log(req);
-  console.log(req.files);
-
   try {
     const {
       title,
@@ -177,6 +175,52 @@ export const editcourse = async (req, res) => {
       return res.status(404).json({
         message: "Course not found",
       });
+    }
+
+    const parsedSectionData = JSON.parse(sections);
+
+    const sectionResult = editSectionSchema.safeParse(parsedSectionData);
+
+    if (!sectionResult.success) {
+      return res.status(400).json({
+        success: false,
+        errors: sectionResult.error.flatten().fieldErrors,
+      });
+    }
+
+    if (!oldCourse.image && !req.files?.image?.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Course image is required",
+      });
+    }
+
+    if (!oldCourse.previewVideo && !req.files?.previewVideo?.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Preview video is required",
+      });
+    }
+
+    const uploadedVideos = req.files?.videos || [];
+
+    for (const section of parsedSectionData) {
+      for (const video of section.videos) {
+        const hasExistingVideo = Boolean(video.lectureUrl);
+
+        const hasUploadedVideo = videoMeta.some(
+          (meta) =>
+            meta.sectionOrder === section.sectionOrder &&
+            meta.videoOrder === video.order,
+        );
+
+        if (!hasExistingVideo && !hasUploadedVideo) {
+          return res.status(400).json({
+            success: false,
+            message: `Video "${video.title}" is missing.`,
+          });
+        }
+      }
     }
 
     const image = req.files?.image?.[0]?.path || oldCourse.image;

@@ -1,6 +1,41 @@
 import { z } from "zod";
 
-export const courseSchema = z
+// Section Schema
+const sectionSchema = z
+  .array(
+    z.object({
+      sectionTitle: z
+        .string()
+        .trim()
+        .min(3, "Section title is required"),
+
+      videos: z
+        .array(
+          z.object({
+            title: z
+              .string()
+              .trim()
+              .min(3, "Video title is required"),
+
+            file: z
+              .object({
+                fieldname: z.string(),
+                originalname: z.string(),
+                mimetype: z
+                  .string()
+                  .startsWith("video/", "Invalid video file"),
+                path: z.string(),
+              })
+              .optional(),
+          })
+        )
+        .min(1, "Each section must contain at least one video"),
+    })
+  )
+  .min(1, "At least one section is required");
+
+// Create Course Schema
+export const createCourseSchema = z
   .object({
     title: z.string().trim().min(5, "Title must be at least 5 characters"),
 
@@ -9,7 +44,10 @@ export const courseSchema = z
       .trim()
       .min(20, "Description must be at least 20 characters"),
 
-    created_by: z.string().trim().min(3, "Instructor name is required"),
+    created_by: z
+      .string()
+      .trim()
+      .min(3, "Instructor name is required"),
 
     Oprice: z.coerce
       .number()
@@ -43,10 +81,15 @@ export const courseSchema = z
       .object({
         fieldname: z.literal("previewVideo"),
         originalname: z.string(),
-        mimetype: z.string().startsWith("video/", "Invalid preview video"),
+        mimetype: z.string().startsWith(
+          "video/",
+          "Invalid preview video"
+        ),
         path: z.string(),
       })
       .optional(),
+
+    sections: sectionSchema,
   })
   .superRefine((data, ctx) => {
     if (!data.image) {
@@ -69,41 +112,10 @@ export const courseSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["Dprice"],
-        message: "Discount price cannot be greater than Original price",
+        message:
+          "Discount price cannot be greater than Original price",
       });
     }
   });
 
-export const sectionSchema = z
-  .array(
-    z.object({
-      sectionTitle: z
-        .string()
-        .trim()
-        .min(3, "Section title is required"),
-
-      videos: z
-        .array(
-          z.object({
-            title: z
-              .string()
-              .trim()
-              .min(3, "Video title is required"),
-
-            file: z
-              .object({
-                fieldname: z.string(),
-                originalname: z.string(),
-                mimetype: z.string().startsWith(
-                  "video/",
-                  "Invalid video file"
-                ),
-                path: z.string(),
-              })
-              .optional(),
-          })
-        )
-        .min(1, "Each section must contain at least one video"),
-    })
-  )
-  .min(1, "At least one section is required");
+export { sectionSchema };
