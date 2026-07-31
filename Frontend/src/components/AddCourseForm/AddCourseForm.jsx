@@ -7,6 +7,8 @@ import {
   courseSchema,
   sectionSchema,
 } from "../../../../shared/validation/AddCourseSchema/courseSchemaFrontend";
+import { uploadToS3 } from "../../utils/uploadToS3";
+import { ObjectId } from "bson";
 
 export default function AddCourseForm() {
   const [courseData, setCourseData] = useState({
@@ -34,6 +36,7 @@ export default function AddCourseForm() {
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
+  const courseId = new ObjectId().toString();
 
   // handle form input fileds
   const handleChange = (e) => {
@@ -137,44 +140,55 @@ export default function AddCourseForm() {
 
     try {
       setLoading(true);
-      const formData = new FormData();
-      Object.entries(courseData).forEach(([key, value]) => {
-        if (value !== null && value !== "") {
-          formData.append(key, value);
-        }
-      });
-      const structuredSections = [];
 
-      sections.forEach((section) => {
+      // Upload image
+      const imageKey = await uploadToS3(
+        courseData.image,
+        `courses/${courseId}`,
+      );
+
+      // Upload preview video
+      const previewKey = await uploadToS3(
+        courseData.previewVideo,
+        `courses/${courseId}`,
+      );
+
+      // Upload lecture videos
+      const updatedSections = [];
+
+      for (const section of sections) {
         const videos = [];
 
-        section.videos.forEach((video) => {
+        for (const video of section.videos) {
+          const lectureKey = await uploadToS3(
+            video.file,
+            `courses/${courseId}/lectures`,
+          );
+
           videos.push({
             title: video.title,
+            lectureUrl: lectureKey,
             order: video.order,
           });
+        }
 
-          if (video.file) {
-            formData.append("videos", video.file);
-          }
-        });
-
-        structuredSections.push({
+        updatedSections.push({
           sectionTitle: section.sectionTitle,
           sectionOrder: section.sectionOrder,
           videos,
         });
-      });
-
-      formData.append("sections", JSON.stringify(structuredSections));
-
-      for (let pair of formData.entries()) {
-        console.log(pair[0], pair[1]);
       }
 
-      const res = await api.post("/instructor/addcourse", formData, {
-        timeout: 300000,
-      });
+      // Final payload (JSON)
+      const payload = {
+        _id: courseId,
+        ...courseData,
+        image: imageKey,
+        previewVideo: previewKey,
+        courseVideos: updatedSections,
+      };
+
+      const res = await api.post("/instructor/addcourse", payload);
       alert(res.data.message);
       setLoading(false);
       navigate("/instructor/dashboard");
@@ -385,9 +399,7 @@ export default function AddCourseForm() {
                   onChange={handleChange}
                   required
                 />
-                {errors.language && (
-                  <p className="error">{errors.language}</p>
-                )}
+                {errors.language && <p className="error">{errors.language}</p>}
               </div>
 
               {/* preview video */}
@@ -401,7 +413,9 @@ export default function AddCourseForm() {
                   onChange={handleChange}
                   required
                 />
-                {errors.previewVideo && <p className="error">{errors.previewVideo}</p>}
+                {errors.previewVideo && (
+                  <p className="error">{errors.previewVideo}</p>
+                )}
               </div>
             </div>
 

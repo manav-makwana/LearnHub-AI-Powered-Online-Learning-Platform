@@ -2,7 +2,6 @@ import express from "express";
 const router = express.Router();
 import WrapAsync from "../util/WrapAsync.js";
 import verifytoken from "../Middleware/verifyAccessToken.js";
-import { upload } from "../config/cloudconfig.js";
 import {
   addcourse,
   deletecourse,
@@ -12,8 +11,6 @@ import {
   courseAllDetail,
 } from "../controllers/instructor.controller.js";
 import validateSchema from "../Middleware/validateSchema.js";
-import { attachVideoFiles } from "../Middleware/attachVideoFiles.js";
-import { parseSections } from "../Middleware/parseSections.js";
 import { createCourseSchema } from "../../shared/validation/AddCourseSchema/courseSchemaBackend.js";
 import { editCourseSchema } from "../../shared/validation/EditCourseSchema/EditCourseSchemaBackend.js";
 
@@ -21,13 +18,6 @@ import { editCourseSchema } from "../../shared/validation/EditCourseSchema/EditC
 router.post(
   "/addcourse",
   verifytoken,
-  upload.fields([
-    { name: "image", maxCount: 1 },
-    { name: "previewVideo", maxCount: 1 },
-    { name: "videos", maxCount: 10 },
-  ]),
-  parseSections,
-  attachVideoFiles,
   validateSchema(createCourseSchema),
   WrapAsync(addcourse),
 );
@@ -42,14 +32,9 @@ router.delete(
 // edit course route
 router.get("/editcourse/:id", verifytoken, WrapAsync(editcourseinfo));
 
-router.post(
+router.put(
   "/editcourse/:id",
   verifytoken,
-  upload.fields([
-    { name: "image", maxCount: 1 },
-    { name: "previewVideo", maxCount: 1 },
-    { name: "videos", maxCount: 10 },
-  ]),
   validateSchema(editCourseSchema),
   WrapAsync(editcourse),
 );

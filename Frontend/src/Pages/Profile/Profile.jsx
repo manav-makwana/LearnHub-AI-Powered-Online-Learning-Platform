@@ -28,7 +28,7 @@ export default function Profile() {
 
   // handle update profile
   const updateprofile = () => {
-    navigate(`/updateprofile/${userid}`);
+    navigate(`/updateprofile/${userid}/`);
   };
 
   // handle backclick button
@@ -41,11 +41,19 @@ export default function Profile() {
     setLoading(true);
     try {
       const res = await api.post(
-        `/userinfo/deleteprofileimg?userid=${userid}&imageUrl=${profile.profileImage}`,
+        `/userinfo/deleteprofileimg`,
+        {},
+        {
+          params: {
+            userid,
+            imageUrl: profile.profileImage,
+          },
+        },
       );
+      console.log(res.data);
 
       if (res.data.success) {
-        alert(res.data.message);
+        alert("remove image successfully");
 
         setProfile((prev) => ({
           ...prev,
@@ -74,7 +82,7 @@ export default function Profile() {
           <img
             src={
               profile.profileImage
-                ? profile.profileImage
+                ? `${import.meta.env.VITE_CLOUDFRONT_URL}/${profile.profileImage}`
                 : profile.gender === "male"
                   ? "https://img.freepik.com/premium-vector/male-face-avatar-icon-set-flat-design-social-media-profiles_1281173-3806.jpg?w=360"
                   : profile.gender === "female"

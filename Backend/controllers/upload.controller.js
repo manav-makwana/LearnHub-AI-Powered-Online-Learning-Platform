@@ -11,3 +11,5 @@ export const uploadProfileImage = (req, res) => {
     res.status(500).json({ error: "Upload failed" });
   }
 };
+
+

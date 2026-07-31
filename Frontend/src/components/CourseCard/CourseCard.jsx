@@ -6,7 +6,11 @@ const CourseCard = ({ course }) => {
     <div className="explorecourse-card">
       <div className="exploreimage-wrapper">
         <img
-          src={course.image}
+          src={
+            course.image
+              ? `https://d135a7isassvsr.cloudfront.net/${course.image}`
+              : null
+          }
           alt={course.title}
           className="explorecourse-image"
         />

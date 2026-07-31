@@ -58,28 +58,41 @@
   gap: 20px;
 }
 
-/* Image preview */
-.image-wrapper,
-.video-wrapper {
-  margin: 20px 0;
+/* Current Image */
+.image-wrapper {
   display: flex;
   justify-content: center;
+  align-items: center;
+  margin: 15px 0 25px;
 }
 
 .preview-image {
   width: 100%;
-  max-width: 400px;
-  height: 220px;
+  max-width: 450px;
+  height: 250px;
   object-fit: cover;
-  border-radius: 16px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Current Preview Video */
+.video-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 15px 0 25px;
 }
 
 .preview-video {
   width: 100%;
   max-width: 500px;
-  border-radius: 16px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  height: 280px;
+  object-fit: contain;
+  background: #000;
+  border-radius: 14px;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
 }
 
 /* File input */

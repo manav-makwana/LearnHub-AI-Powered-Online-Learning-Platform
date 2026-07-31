@@ -97,24 +97,6 @@ export default function CourseShow({ course }) {
     }
   };
 
-  // admin delete
-  const handleadmindelete = async () => {
-    const isdelete = confirm("Are you sure to delete");
-    if (isdelete) {
-      setLoading(true);
-      try {
-        const res = await api.delete(`/admin/deletecourse/${course._id}`);
-        alert(res.data.message);
-        navigate("/instructor/dashboard");
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      return;
-    }
-  };
 
   // handle edit
   const handleedit = () => {
@@ -243,14 +225,7 @@ export default function CourseShow({ course }) {
                   <button className="showedit-btn" onClick={handleedit}>
                     Edit
                   </button>
-                  <button
-                    className="showdelete-btn"
-                    onClick={
-                      userData.role === "Admin"
-                        ? handleadmindelete
-                        : handledelete
-                    }
-                  >
+                  <button className="showdelete-btn" onClick={handledelete}>
                     {loading ? "Deleting...." : "Delete"}
                   </button>
                 </>
@@ -265,7 +240,11 @@ export default function CourseShow({ course }) {
         <div className="showcourse-right">
           <div className="showcourse-card">
             <video
-              src={course.previewVideo ? course.previewVideo : null}
+              src={
+                course.previewVideo
+                  ? `https://d135a7isassvsr.cloudfront.net/${course.previewVideo}`
+                  : null
+              }
               className="showcourse-preview"
               controls
               preload="metadata"

@@ -9,6 +9,7 @@ import {
   editCourseSchema,
   editSectionSchema,
 } from "../../../../shared/validation/EditCourseSchema/EditCourseSchemaFrontend";
+import { uploadToS3 } from "../../utils/uploadToS3";
 
 export default function EditCourseForm() {
   // extract id from URL
@@ -60,13 +61,15 @@ export default function EditCourseForm() {
       setOldVideo(course.previewVideo);
 
       const formattedSections = course.courseVideos.map((section) => ({
+        _id: section._id,
         sectionTitle: section.sectionTitle,
         sectionOrder: section.sectionOrder,
         videos: section.videos.map((video) => ({
+          _id: video._id,
           title: video.title,
           order: video.order,
           lectureUrl: video.lectureUrl,
-          file: undefined,
+          file: null,
         })),
       }));
 
@@ -206,9 +209,6 @@ export default function EditCourseForm() {
       }
 
       setErrors(validationErrors);
-      console.log(validationErrors);
-
-      alert("some thing went wrong please check and try again!");
       return;
     }
 
@@ -216,60 +216,83 @@ export default function EditCourseForm() {
 
     try {
       setLoading(true);
-      const formData = new FormData();
 
-      Object.entries(courseData).forEach(([key, value]) => {
-        if (value !== null && value !== "") {
-          formData.append(key, value);
-        }
-      });
+      let image = oldImage;
+      let previewVideo = oldVideo;
 
-      const structuredSections = [];
+      // upload new thumbnail
+      if (courseData.image instanceof File) {
+        image = await uploadToS3(
+          courseData.image,
+          `courses/${course_id}`,
+          "thumbnail",
+        );
+      }
 
-      sections.forEach((section) => {
-        const videos = [];
+      // upload new preview
+      if (courseData.previewVideo instanceof File) {
+        previewVideo = await uploadToS3(
+          courseData.previewVideo,
+          `courses/${course_id}`,
+          "preview",
+        );
+      }
 
-        section.videos.forEach((video) => {
-          videos.push({
-            title: video.title,
-            order: video.order,
-            lectureUrl: video.lectureUrl || "",
-          });
+      const updatedSections = [];
 
-          if (video.file) {
-            formData.append("videos", video.file);
+      for (const section of sections) {
+        const updatedVideos = [];
 
-            formData.append(
-              "videoMeta",
-              JSON.stringify({
-                sectionOrder: section.sectionOrder,
-                videoOrder: video.order,
-              }),
+        for (const video of section.videos) {
+          let lectureUrl = video.lectureUrl;
+
+          // upload only if user selected a new file
+          if (video.file instanceof File) {
+            lectureUrl = await uploadToS3(
+              video.file,
+              `courses/${course_id}/lectures`,
+              video._id,
             );
           }
-        });
 
-        structuredSections.push({
+          updatedVideos.push({
+            _id: video._id,
+            title: video.title,
+            order: video.order,
+            lectureUrl,
+          });
+        }
+
+        updatedSections.push({
+          _id: section._id,
           sectionTitle: section.sectionTitle,
           sectionOrder: section.sectionOrder,
-          videos,
+          videos: updatedVideos,
         });
-      });
-      formData.append("sections", JSON.stringify(structuredSections));
-
-      const res = await api.post(
-        `/instructor/editcourse/${course_id}`,
-        formData,
-        {
-          timeout: 300000,
-        },
-      );
-      if (res.data.success) {
-        alert(res.data.message);
-        navigate(`/showpage/${course_id}`);
       }
+
+      const payload = {
+        title: courseData.title,
+        description: courseData.description,
+        created_by: courseData.created_by,
+        Oprice: courseData.Oprice,
+        Dprice: courseData.Dprice,
+        category: courseData.category,
+        subCategory: courseData.subCategory,
+        mainContent: courseData.mainContent,
+        language: courseData.language,
+        image,
+        previewVideo,
+        courseVideos: updatedSections,
+      };
+
+      const res = await api.put(`/instructor/editcourse/${course_id}`, payload);
+
+      alert(res.data.message);
+
+      navigate(`/showpage/${course_id}`);
     } catch (error) {
-      console.log("FRONTEND ERROR:", error.response?.data);
+      console.log(error);
       alert(error.response?.data?.message || "Upload failed");
     } finally {
       setLoading(false);
@@ -335,8 +358,8 @@ export default function EditCourseForm() {
                 {oldImage && (
                   <div className="image-wrapper">
                     <img
-                      src={oldImage}
-                      alt="Current Coures image"
+                      src={`${import.meta.env.VITE_CLOUDFRONT_URL}/${oldImage}`}
+                      alt="Course"
                       className="preview-image"
                     />
                   </div>
@@ -454,7 +477,11 @@ export default function EditCourseForm() {
                 <label>Current PrevidewVideo : </label>
                 {oldVideo && (
                   <div className="video-wrapper">
-                    <video src={oldVideo} className="preview-video" controls />
+                    <video
+                      className="preview-video"
+                      src={`${import.meta.env.VITE_CLOUDFRONT_URL}/${oldVideo}`}
+                      controls
+                    />
                   </div>
                 )}
               </div>
@@ -579,7 +606,10 @@ export default function EditCourseForm() {
 
                         {video.lectureUrl && (
                           <div className="video-card">
-                            <video src={video.lectureUrl || ""} controls />
+                            <video
+                              src={`${import.meta.env.VITE_CLOUDFRONT_URL}/${video.lectureUrl}`}
+                              controls
+                            />
                           </div>
                         )}
 

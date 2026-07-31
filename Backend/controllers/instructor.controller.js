@@ -1,64 +1,29 @@
 import Course from "../Models/course.js";
 import User from "../Models/user.js";
 import Purchase from "../Models/purchase.js";
-import { GivePublicId, DeletePublicId } from "../util/CloudnaryDelete.js";
-import { editSectionSchema } from "../../shared/validation/EditCourseSchema/EditCourseSchemaBackend.js";
+import { deleteS3Object } from "../util/deleteS3Object.js";
+import { deleteFolder } from "../util/deleteFolder.js";
 
 export const addcourse = async (req, res) => {
   try {
     const {
+      _id,
       title,
       description,
       created_by,
       Oprice,
       Dprice,
+      image,
       category,
       subCategory,
       mainContent,
       language,
-      sections,
+      previewVideo,
+      courseVideos,
     } = req.body;
 
-    const image = req.files?.image?.[0]?.path || "";
-    const previewVideo = req.files?.previewVideo?.[0]?.path || "";
-
-    const uploadedVideos = req.files?.videos || [];
-
-    let parsedSections = [];
-    try {
-      parsedSections = sections ? JSON.parse(sections) : [];
-    } catch (err) {
-      throw new Error("Invalid sections format");
-    }
-
-    let videoIndex = 0;
-
-    const courseVideos = parsedSections.map((section) => {
-      const videos = section.videos.map((video) => {
-        const file = uploadedVideos[videoIndex];
-
-        if (!file) {
-          throw new Error("Video file missing or order mismatch");
-        }
-
-        videoIndex++;
-
-        return {
-          title: video.title,
-          lectureUrl: file?.path || "",
-          duration: 0,
-          order: video.order,
-        };
-      });
-
-      return {
-        sectionTitle: section.sectionTitle,
-        sectionOrder: section.sectionOrder,
-        videos,
-      };
-    });
-
-    const newCourse = new Course({
+    const newCourse = await Course.create({
+      _id,
       title,
       description,
       created_by,
@@ -71,22 +36,34 @@ export const addcourse = async (req, res) => {
       language,
       previewVideo,
       owner: req.user.id,
-      courseVideos,
+      courseVideos: courseVideos.map((section) => ({
+        sectionTitle: section.sectionTitle,
+        sectionOrder: section.sectionOrder,
+        videos: section.videos.map((video) => ({
+          title: video.title,
+          lectureUrl: video.lectureUrl,
+          duration: video.duration || 0,
+          order: video.order,
+        })),
+      })),
     });
 
-    await newCourse.save();
-
-    const user = await User.findById(req.user.id);
-    user.courses.push(newCourse._id);
-    await user.save();
+    await User.findByIdAndUpdate(req.user.id, {
+      $push: {
+        courses: newCourse._id,
+      },
+    });
 
     res.status(201).json({
+      success: true,
       message: "Course created successfully",
       course: newCourse,
     });
   } catch (error) {
     console.log(error);
+
     res.status(500).json({
+      success: false,
       message: "Error creating course",
       error: error.message,
     });
@@ -97,42 +74,54 @@ export const deletecourse = async (req, res) => {
   try {
     const { id, userid } = req.params;
 
-    const user = await User.findById(userid);
+    const course = await Course.findById(id);
 
-    if (!user) {
+    if (!course) {
       return res.status(404).json({
-        message: "User not found",
-      });
-    }
-
-    user.courses = user.courses.filter(
-      (courseid) => courseid.toString() !== id,
-    );
-
-    await user.save();
-
-    const deletedCourse = await Course.findByIdAndDelete(id);
-
-    if (!deletedCourse) {
-      return res.status(404).json({
+        success: false,
         message: "Course not found",
       });
     }
 
-    res.status(200).json({
+    const user = await User.findById(userid);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+    
+    // Delete all files from S3
+    await deleteFolder(`courses/${course._id}/`);
+
+    // Remove course from user's course list
+    user.courses = user.courses.filter(
+      (courseId) => courseId.toString() !== id,
+    );
+
+    await user.save();
+
+    // Delete reviews if required
+    // await Review.deleteMany({ _id: { $in: course.reviews } });
+
+    // Delete course document
+    await Course.findByIdAndDelete(id);
+
+    return res.status(200).json({
       success: true,
       message: "Course deleted successfully",
     });
   } catch (error) {
     console.log(error);
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
-      message: "Error in deleting",
+      message: "Error deleting course",
       error: error.message,
     });
   }
 };
-
 export const editcourseinfo = async (req, res) => {
   try {
     const { id } = req.params;
@@ -150,179 +139,83 @@ export const editcourseinfo = async (req, res) => {
 export const editcourse = async (req, res) => {
   try {
     const { id } = req.params;
-    const {
-      title,
-      description,
-      created_by,
-      Oprice,
-      Dprice,
-      category,
-      subCategory,
-      mainContent,
-      language,
-      sections,
-    } = req.body;
 
-    const videoMeta = req.body.videoMeta
-      ? Array.isArray(req.body.videoMeta)
-        ? req.body.videoMeta.map((meta) => JSON.parse(meta))
-        : [JSON.parse(req.body.videoMeta)]
-      : [];
+    const updatedCourse = req.body;
 
     const oldCourse = await Course.findById(id);
 
     if (!oldCourse) {
       return res.status(404).json({
+        success: false,
         message: "Course not found",
       });
     }
 
-    const parsedSectionData = JSON.parse(sections);
-
-    const sectionResult = editSectionSchema.safeParse(parsedSectionData);
-
-    if (!sectionResult.success) {
-      return res.status(400).json({
-        success: false,
-        errors: sectionResult.error.flatten().fieldErrors,
-      });
+    if (oldCourse.image && oldCourse.image !== updatedCourse.image) {
+      await deleteS3Object(oldCourse.image);
     }
 
-    if (!oldCourse.image && !req.files?.image?.length) {
-      return res.status(400).json({
-        success: false,
-        message: "Course image is required",
-      });
+    if (
+      oldCourse.previewVideo &&
+      oldCourse.previewVideo !== updatedCourse.previewVideo
+    ) {
+      await deleteS3Object(oldCourse.previewVideo);
     }
 
-    if (!oldCourse.previewVideo && !req.files?.previewVideo?.length) {
-      return res.status(400).json({
-        success: false,
-        message: "Preview video is required",
-      });
-    }
+    const incomingVideoIds = new Set();
 
-    const uploadedVideos = req.files?.videos || [];
+    for (const newSection of updatedCourse.courseVideos) {
+      const oldSection = oldCourse.courseVideos.id(newSection._id);
 
-    for (const section of parsedSectionData) {
-      for (const video of section.videos) {
-        const hasExistingVideo = Boolean(video.lectureUrl);
+      if (!oldSection) continue;
 
-        const hasUploadedVideo = videoMeta.some(
-          (meta) =>
-            meta.sectionOrder === section.sectionOrder &&
-            meta.videoOrder === video.order,
-        );
+      for (const newVideo of newSection.videos) {
+        if (newVideo._id) incomingVideoIds.add(newVideo._id.toString());
 
-        if (!hasExistingVideo && !hasUploadedVideo) {
-          return res.status(400).json({
-            success: false,
-            message: `Video "${video.title}" is missing.`,
-          });
+        const oldVideo = oldSection.videos.id(newVideo._id);
+
+        if (!oldVideo) continue;
+
+        if (oldVideo.lectureUrl !== newVideo.lectureUrl) {
+          await deleteS3Object(oldVideo.lectureUrl);
         }
       }
     }
 
-    const image = req.files?.image?.[0]?.path || oldCourse.image;
-
-    if (image === req.files?.image?.[0]?.path) {
-      const publicId = GivePublicId(oldCourse.image);
-      const result = await DeletePublicId(publicId);
-      console.log(result.message);
+    for (const oldSection of oldCourse.courseVideos) {
+      for (const oldVideo of oldSection.videos) {
+        if (!incomingVideoIds.has(oldVideo._id.toString())) {
+          await deleteS3Object(oldVideo.lectureUrl);
+        }
+      }
     }
 
-    const previewVideo =
-      req.files?.previewVideo?.[0]?.path || oldCourse.previewVideo;
+    oldCourse.title = updatedCourse.title;
+    oldCourse.description = updatedCourse.description;
+    oldCourse.created_by = updatedCourse.created_by;
+    oldCourse.Oprice = updatedCourse.Oprice;
+    oldCourse.Dprice = updatedCourse.Dprice;
+    oldCourse.category = updatedCourse.category;
+    oldCourse.subCategory = updatedCourse.subCategory;
+    oldCourse.mainContent = updatedCourse.mainContent;
+    oldCourse.language = updatedCourse.language;
+    oldCourse.image = updatedCourse.image;
+    oldCourse.previewVideo = updatedCourse.previewVideo;
+    oldCourse.courseVideos = updatedCourse.courseVideos;
 
-    if (previewVideo === req.files?.previewVideo?.[0]?.path) {
-      const publicId = GivePublicId(oldCourse.previewVideo);
-      const result = await DeletePublicId(publicId, "video");
-      console.log(result.message);
-    }
+    await oldCourse.save();
 
-    let parsedSections = oldCourse.courseVideos;
-
-    // handle section updates
-    if (sections) {
-      const sectionData = JSON.parse(sections);
-
-      parsedSections = await Promise.all(
-        sectionData.map(async (section) => {
-          const oldSection = oldCourse.courseVideos.find(
-            (sec) => sec.sectionOrder === section.sectionOrder,
-          );
-
-          const updatedVideos = await Promise.all(
-            section.videos.map(async (video) => {
-              const oldVideo = oldSection?.videos.find(
-                (v) => v.order === video.order,
-              );
-
-              let lectureUrl = oldVideo?.lectureUrl || "";
-
-              const fileIndex = videoMeta.findIndex(
-                (meta) =>
-                  meta.sectionOrder === section.sectionOrder &&
-                  meta.videoOrder === video.order,
-              );
-
-              if (fileIndex !== -1) {
-                if (lectureUrl) {
-                  const publicId = GivePublicId(lectureUrl);
-                  await DeletePublicId(publicId, "video");
-                }
-
-                lectureUrl = req.files.videos[fileIndex].path;
-              }
-
-              return {
-                title: video.title,
-                order: video.order,
-                lectureUrl,
-              };
-            }),
-          );
-
-          return {
-            sectionTitle: section.sectionTitle,
-            sectionOrder: section.sectionOrder,
-            videos: updatedVideos,
-          };
-        }),
-      );
-    }
-    const updatecourse = await Course.findByIdAndUpdate(
-      id,
-      {
-        title,
-        description,
-        created_by,
-        Oprice,
-        Dprice,
-        image,
-        category,
-        subCategory,
-        mainContent,
-        language,
-        previewVideo,
-        courseVideos: parsedSections,
-      },
-      {
-        new: true,
-        timestamps: true,
-        runValidators: true,
-      },
-    );
-
-    res.status(201).json({
+    res.json({
       success: true,
-      message: "Course update successfully",
+      message: "Course updated successfully",
+      course: oldCourse,
     });
-  } catch (error) {
-    console.log(error);
+  } catch (err) {
+    console.log(err);
+
     res.status(500).json({
-      message: "Server error",
-      error: error.message,
+      success: false,
+      message: err.message,
     });
   }
 };

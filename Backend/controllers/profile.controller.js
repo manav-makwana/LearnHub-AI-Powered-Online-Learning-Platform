@@ -1,7 +1,6 @@
 import User from "../Models/user.js";
 import Course from "../Models/course.js";
-
-import { DeletePublicId, GivePublicId } from "../util/CloudnaryDelete.js";
+import { deleteS3Object } from "../util/deleteS3Object.js";
 
 export const getprofile = async (req, res) => {
   try {
@@ -23,6 +22,7 @@ export const updateprofile = async (req, res) => {
       lastname,
       middlename,
       bio,
+      profileImage,
       number,
       gender,
       birthDate,
@@ -37,10 +37,8 @@ export const updateprofile = async (req, res) => {
       });
     }
 
-    let profileImage = user.profileImage;
-
-    if (req.files?.profileImage?.length > 0) {
-      profileImage = req.files?.profileImage?.[0]?.path || "";
+    if (user.profileImage && user.profileImage !== profileImage) {
+      await deleteS3Object(user.profileImage);
     }
 
     user.fullname = {
@@ -72,19 +70,39 @@ export const updateprofile = async (req, res) => {
 };
 
 export const removeimage = async (req, res) => {
+  console.log(req);
+
   try {
-    const { imageUrl, userid } = req.query;
-    console.log(imageUrl);
+    const { userid, imageUrl } = req.query;
 
-    const user = await User.findById(userid);
+    console.log(userid, imageUrl);
 
-    if (user) {
-      user.profileImage = "";
-      await user.save();
+    if (!userid || !imageUrl) {
+      return res.status(400).json({
+        success: false,
+        message: "userid and imageUrl are required",
+      });
     }
 
-    const publicId = GivePublicId(imageUrl);
-    const result = await DeletePublicId(publicId);
+    // imageUrl contains:
+    // profile/689d123456789abcdef/1753982342342-avatar.jpg
+
+    const key = imageUrl;
+
+    const result = await deleteS3Object(key);
+    console.log(result);
+
+    if (!result.success) {
+      return res.status(500).json({
+        success: false,
+        message: result.message,
+      });
+    }
+
+    const user = await User.findById(userid);
+    user.profileImage = "";
+    await user.save();
+
     if (result.success) {
       return res.status(200).json({
         success: true,

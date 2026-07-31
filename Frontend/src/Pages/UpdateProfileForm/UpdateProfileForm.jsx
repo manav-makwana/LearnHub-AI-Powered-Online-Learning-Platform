@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import "./UpdateProfileForm.css";
 import { profileSchema } from "../../../../shared/validation/profileSchema";
+import { uploadToS3 } from "../../utils/uploadToS3";
 
 export default function UpdateProfileForm() {
   const { id: userid } = useParams();
@@ -89,22 +90,23 @@ export default function UpdateProfileForm() {
     setLoading(true);
 
     try {
-      const formData = new FormData();
+      console.log(profile);
 
-      formData.append("firstname", profile.firstname);
-      formData.append("lastname", profile.lastname);
-      formData.append("middlename", profile.middlename);
-      formData.append("bio", profile.bio);
-      formData.append("number", profile.number);
-      formData.append("gender", profile.gender);
-      formData.append("birthDate", profile.birthDate);
-      formData.append("address", profile.address);
+      const imagekey = await uploadToS3(
+        profile.profileImage,
+        `profileImage/${userid}`,
+      );
 
-      if (profile.profileImage) {
-        formData.append("profileImage", profile.profileImage);
-      }
+      const payload = {
+        ...profile,
+        number: String(profile.number),
+        profileImage: imagekey,
+      };
 
-      const res = await api.put(`/userinfo/profile/update/${userid}`, formData);
+      console.log(payload);
+      
+
+      const res = await api.put(`/userinfo/profile/update/${userid}`, payload);
       if (res.data.success) {
         alert("Profile updated successfully");
       }
@@ -207,7 +209,7 @@ export default function UpdateProfileForm() {
 
           <div className="image-preview-box">
             <h3>Current Profile Photo : </h3>
-            {oldimage && <img src={oldimage} alt="old user image" />}
+            {oldimage && <img src={`${import.meta.env.VITE_CLOUDFRONT_URL}/${oldimage}`} alt="old user image" />}
           </div>
 
           <label htmlFor="profileImage">Image : </label>

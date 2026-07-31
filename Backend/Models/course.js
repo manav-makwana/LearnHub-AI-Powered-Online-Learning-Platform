@@ -96,34 +96,6 @@ courseSchema.post("findOneAndDelete", async (course) => {
   if (course) {
     await Review.deleteMany({ _id: { $in: course.reviews } });
   }
-  if (course.image) {
-    const publicId = GivePublicId(course.image);
-    const result = await DeletePublicId(publicId);
-    if (result.success) {
-      console.log("image delete from cloudnary");
-    }
-  }
-  if (course.previewVideo) {
-    const publicId = GivePublicId(course.previewVideo);
-    const result = await DeletePublicId(publicId, "video");
-    if (result.success) {
-      console.log("previewVideo delete from cloudnary");
-    }
-  }
-  if (course.courseVideos?.length) {
-    for (const section of course.courseVideos) {
-      for (const video of section.videos || []) {
-        if (video) {
-          const publicId = GivePublicId(video.lectureUrl);
-          const result = await DeletePublicId(publicId, "video");
-
-          if (result.success) {
-            console.log("course video deleted from cloudinary");
-          }
-        }
-      }
-    }
-  }
 });
 
 const Course = mongoose.model("Course", courseSchema);

@@ -32,7 +32,9 @@ export default function WatchCourse() {
 
       // set first video as default
       const firstVideo = res.data?.courseVideos?.[0]?.videos?.[0];
-      setSelectedVideo(firstVideo || null);
+      if (firstVideo) {
+        setSelectedVideo(firstVideo);
+      }
     } catch (error) {
       console.log(error);
     } finally {
@@ -244,7 +246,7 @@ export default function WatchCourse() {
             <div className="video-wrapper" ref={wrapperRef}>
               <video
                 ref={videoRef}
-                key={selectedVideo.lectureUrl}
+                key={selectedVideo}
                 className="main-video-player"
                 controls={false}
                 controlsList="nodownload"
@@ -255,7 +257,10 @@ export default function WatchCourse() {
                 onTimeUpdate={handleTimeUpdate}
                 onLoadedMetadata={handleLoadedMetadata}
               >
-                <source src={selectedVideo.lectureUrl} type="video/mp4" />
+                <source
+                  src={`${import.meta.env.VITE_CLOUDFRONT_URL}/${selectedVideo.lectureUrl}`}
+                  type="video/mp4"
+                />
               </video>
               <div className="video-click-layer" onClick={togglePlay}></div>
               <div className="custom-controls">

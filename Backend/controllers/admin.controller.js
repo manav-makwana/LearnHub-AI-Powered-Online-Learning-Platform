@@ -94,28 +94,3 @@ export const edituser = async (req, res) => {
   }
 };
 
-export const deletecourse = async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const deletedCourse = await Course.findByIdAndDelete(id);
-
-    if (!deletedCourse) {
-      return res.status(404).json({
-        message: "Course not found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Course deleted successfully",
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      success: false,
-      message: "Error in deleting",
-      error: error.message,
-    });
-  }
-};

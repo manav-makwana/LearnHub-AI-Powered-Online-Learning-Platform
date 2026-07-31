@@ -23,13 +23,21 @@ export const courseSchema = z
 
     language: z.string().min(1, "Language is required"),
 
-    image: z.instanceof(File, {
-      message: "Course image is required",
-    }),
+    image: z
+      .instanceof(File, {
+        message: "Course image is required",
+      })
+      .refine((file) => file.type.startsWith("image/"), {
+        message: "Invalid image file",
+      }),
 
-    previewVideo: z.instanceof(File, {
-      message: "Preview video is required",
-    }),
+    previewVideo: z
+      .instanceof(File, {
+        message: "Preview video is required",
+      })
+      .refine((file) => file.type.startsWith("video/"), {
+        message: "Invalid preview video",
+      }),
   })
   .refine((data) => data.Dprice <= data.Oprice, {
     message: "Discount price cannot be greater than Original price",
@@ -41,14 +49,22 @@ export const sectionSchema = z
     z.object({
       sectionTitle: z.string().trim().min(3, "Section title is required"),
 
+      sectionOrder: z.coerce.number().optional(),
+
       videos: z
         .array(
           z.object({
             title: z.string().trim().min(3, "Video title is required"),
 
-            file: z.instanceof(File, {
-              message: "Video file is required",
-            }),
+            order: z.coerce.number().optional(),
+
+            file: z
+              .instanceof(File, {
+                message: "Video file is required",
+              })
+              .refine((file) => file.type.startsWith("video/"), {
+                message: "Invalid video file",
+              }),
           }),
         )
         .min(1, "Each section must contain at least one video"),

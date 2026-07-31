@@ -1,13 +1,14 @@
 import { z } from "zod";
 
-// Section Schema
-const sectionSchema = z
+export const sectionSchema = z
   .array(
     z.object({
       sectionTitle: z
         .string()
         .trim()
         .min(3, "Section title is required"),
+
+      sectionOrder: z.coerce.number(),
 
       videos: z
         .array(
@@ -17,16 +18,12 @@ const sectionSchema = z
               .trim()
               .min(3, "Video title is required"),
 
-            file: z
-              .object({
-                fieldname: z.string(),
-                originalname: z.string(),
-                mimetype: z
-                  .string()
-                  .startsWith("video/", "Invalid video file"),
-                path: z.string(),
-              })
-              .optional(),
+            lectureUrl: z
+              .string()
+              .trim()
+              .min(1, "Lecture video is required"),
+
+            order: z.coerce.number(),
           })
         )
         .min(1, "Each section must contain at least one video"),
@@ -34,10 +31,12 @@ const sectionSchema = z
   )
   .min(1, "At least one section is required");
 
-// Create Course Schema
 export const createCourseSchema = z
   .object({
-    title: z.string().trim().min(5, "Title must be at least 5 characters"),
+    title: z
+      .string()
+      .trim()
+      .min(5, "Title must be at least 5 characters"),
 
     description: z
       .string()
@@ -69,45 +68,18 @@ export const createCourseSchema = z
     language: z.string().min(1, "Language is required"),
 
     image: z
-      .object({
-        fieldname: z.literal("image"),
-        originalname: z.string(),
-        mimetype: z.string().startsWith("image/", "Invalid image file"),
-        path: z.string(),
-      })
-      .optional(),
+      .string()
+      .trim()
+      .min(1, "Course image is required"),
 
     previewVideo: z
-      .object({
-        fieldname: z.literal("previewVideo"),
-        originalname: z.string(),
-        mimetype: z.string().startsWith(
-          "video/",
-          "Invalid preview video"
-        ),
-        path: z.string(),
-      })
-      .optional(),
+      .string()
+      .trim()
+      .min(1, "Preview video is required"),
 
-    sections: sectionSchema,
+    courseVideos: sectionSchema,
   })
   .superRefine((data, ctx) => {
-    if (!data.image) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["image"],
-        message: "Course image is required",
-      });
-    }
-
-    if (!data.previewVideo) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["previewVideo"],
-        message: "Preview video is required",
-      });
-    }
-
     if (data.Dprice > data.Oprice) {
       ctx.addIssue({
         code: "custom",
@@ -117,5 +89,3 @@ export const createCourseSchema = z
       });
     }
   });
-
-export { sectionSchema };
