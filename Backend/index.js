@@ -20,7 +20,8 @@ import uploadrouter from "./routes/upload.route.js";
 import adminrouter from "./routes/admin.route.js";
 import courseprogressrouter from "./routes/courseprogress.route.js";
 import historyrouter from "./routes/history.route.js";
-import s3router from "./routes/s3.route.js"
+import s3router from "./routes/s3.route.js";
+import cartrouter from "./routes/cart.route.js";
 
 app.use(cookieParser());
 app.use(express.json({ limit: "500mb" }));
@@ -95,6 +96,10 @@ app.use("/api/history", historyrouter);
 
 // s3 route
 app.use("/api/s3", s3router);
+
+// cart route
+app.use("/api/cart", cartrouter);
+
 
 server.listen(Port, () => {
   console.log(`server is listening on port ${Port}`);

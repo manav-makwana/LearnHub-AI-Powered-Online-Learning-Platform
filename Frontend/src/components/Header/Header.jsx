@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { VscAccount } from "react-icons/vsc";
 import { IoMdHeartEmpty } from "react-icons/io";
 import { MdOutlineWorkHistory } from "react-icons/md";
+import { IoCartOutline } from "react-icons/io5";
 
 import api from "../../api/api";
 import { logout } from "../../context/authSlice";
@@ -127,17 +128,6 @@ function Header() {
         ) : (
           <nav className="nav">
             <NavLink
-              to="/history"
-              className={
-                location.pathname === "/history"
-                  ? "nav-icon active-link"
-                  : "nav-icon"
-              }
-            >
-              <MdOutlineWorkHistory />
-            </NavLink>
-
-            <NavLink
               to="/wishlist"
               className={
                 location.pathname === "/wishlist"
@@ -146,6 +136,28 @@ function Header() {
               }
             >
               <IoMdHeartEmpty />
+            </NavLink>
+
+            <NavLink
+              to="/cart"
+              className={
+                location.pathname === "/cart"
+                  ? "nav-icon active-link"
+                  : "nav-icon"
+              }
+            >
+              <IoCartOutline />
+            </NavLink>
+
+            <NavLink
+              to="/history"
+              className={
+                location.pathname === "/history"
+                  ? "nav-icon active-link"
+                  : "nav-icon"
+              }
+            >
+              <MdOutlineWorkHistory />
             </NavLink>
 
             <NavLink

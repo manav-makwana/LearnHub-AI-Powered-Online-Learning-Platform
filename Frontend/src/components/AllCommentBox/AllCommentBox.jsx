@@ -8,7 +8,11 @@ import { BiDislike } from "react-icons/bi";
 import { BiSolidDislike } from "react-icons/bi";
 import { useRef } from "react";
 
-export default function AllCommentBox({ course_id, coursereviews, oncomplete }) {
+export default function AllCommentBox({
+  course_id,
+  coursereviews,
+  oncomplete,
+}) {
   const userData = useSelector((state) => state.auth.userData);
   const [fillter, setFillter] = useState("0");
   const [likedReviews, setLikedReviews] = useState({});
@@ -110,7 +114,23 @@ export default function AllCommentBox({ course_id, coursereviews, oncomplete }) 
         {fillterReview && fillterReview.length > 0 ? (
           fillterReview.map((review) => (
             <div className="commentshow-body" key={review._id}>
-              <p className="review-author">By: @{review.author?.username}</p>
+              <div className="review-user">
+                <img
+                  className="review-profile-img"
+                  src={
+                    review.author?.profileImage
+                      ? `${import.meta.env.VITE_CLOUDFRONT_URL}/${review.author.profileImage}`
+                      : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyKpQUy8JP90MAZxFjU0P9bPqkUWL35fd8Ag&s"
+                  }
+                  alt={review.author?.username || "User"}
+                />
+
+                <div>
+                  <p className="review-author">
+                    By: @{review.author?.username}
+                  </p>
+                </div>
+              </div>
               <h4>{review.review}</h4>
               <p>Rating: {review.rating} ⭐</p>
 

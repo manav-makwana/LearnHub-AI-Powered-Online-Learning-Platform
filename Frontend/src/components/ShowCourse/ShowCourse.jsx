@@ -7,14 +7,17 @@ import { useSelector } from "react-redux";
 import PasswordVerifyBox from "../PasswordVerify/PasswordVerifyBox";
 import { useDispatch } from "react-redux";
 import { setUserData } from "../../context/authSlice";
+import { useContext } from "react";
+import { CartContext } from "../../context/cartcontext";
 
 export default function CourseShow({ course }) {
   const [avgrating, setAvgrating] = useState(0);
   const [raters, setRater] = useState(0);
-  const [purchase, setPurchase] = useState(false);
+  const [purchased, setPurchased] = useState(false);
   const [loading, setLoading] = useState(false);
   const [openVerify, setOpenVerify] = useState(false);
-  const [ifInWishlist, setIfInWishlist] = useState(false);
+  const [InWishlist, setInWishlist] = useState(false);
+  const [InCart, setInCart] = useState(false);
   const [Sections, setSections] = useState(0);
   const [Lectures, setLectures] = useState(0);
 
@@ -25,6 +28,8 @@ export default function CourseShow({ course }) {
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  const { cart, setCart } = useContext(CartContext);
 
   // useEffect foe calculating avg rating and total raters
   useEffect(() => {
@@ -45,12 +50,31 @@ export default function CourseShow({ course }) {
 
   // state for wishlist
   useEffect(() => {
-    setIfInWishlist(
+    setInWishlist(
       userData?.wishlist?.some(
         (id) => id.toString() === course?._id?.toString(),
       ) || false,
     );
   }, [userData, course]);
+
+  // status for cart
+  useEffect(() => {
+    const fetchCartStatus = async () => {
+      try {
+        const res = await api.get(`/cart/status/${course_id}`);
+
+        if (res.data.success) {
+          setInCart(res.data.inCart);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    if (course_id) {
+      fetchCartStatus();
+    }
+  }, [course_id]);
 
   // already purchase or not
   const alreadypurchase = async () => {
@@ -61,7 +85,7 @@ export default function CourseShow({ course }) {
         course_id,
       });
       if (res.data.purchased) {
-        setPurchase(true);
+        setPurchased(true);
       }
       setLoading(false);
     } catch (error) {
@@ -97,7 +121,6 @@ export default function CourseShow({ course }) {
     }
   };
 
-
   // handle edit
   const handleedit = () => {
     navigate(`/instructor/editcourse/${course._id}`);
@@ -127,7 +150,7 @@ export default function CourseShow({ course }) {
       );
       if (res.data.success) {
         alert(res.data.message);
-        setIfInWishlist(true);
+        setInWishlist(true);
         dispatch(
           setUserData({
             ...userData,
@@ -151,7 +174,7 @@ export default function CourseShow({ course }) {
       );
       if (res.data.success) {
         alert(res.data.message);
-        setIfInWishlist(false);
+        setInWishlist(false);
         dispatch(
           setUserData({
             ...userData,
@@ -160,6 +183,38 @@ export default function CourseShow({ course }) {
             ),
           }),
         );
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // add to cart handler
+  const handleaddtocart = async () => {
+    setLoading(true);
+    try {
+      const res = await api.post(`/cart/add/${course_id}`);
+      if (res.data.success) {
+        alert(res.data.message);
+        setInCart(true);
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // remove from cart handler
+  const handleremovetocart = async () => {
+    setLoading(true);
+    try {
+      const res = await api.delete(`/cart/remove/${course_id}`);
+      if (res.data.success) {
+        alert(res.data.message);
+        setInCart(false);
       }
     } catch (error) {
       console.log(error);
@@ -255,7 +310,7 @@ export default function CourseShow({ course }) {
               <span className="original">₹{course.Oprice}</span>
             </div>
 
-            {purchase || userData.role === "Admin" ? (
+            {purchased || userData.role === "Admin" ? (
               <button className="buy-btn" onClick={watchcourse}>
                 Watch now
               </button>
@@ -265,7 +320,7 @@ export default function CourseShow({ course }) {
               </button>
             )}
 
-            {ifInWishlist ? (
+            {InWishlist ? (
               <button
                 className="wishlist-btn remove"
                 onClick={
@@ -283,6 +338,32 @@ export default function CourseShow({ course }) {
               >
                 {loading ? "Processing..." : "Add to Wishlist"}
               </button>
+            )}
+
+            {!purchased && (
+              <>
+                {InCart ? (
+                  <button
+                    className="wishlist-btn remove"
+                    onClick={
+                      userid ? handleremovetocart : () => navigate("/login")
+                    }
+                    disabled={loading}
+                  >
+                    {loading ? "Processing..." : "Remove From Cart"}
+                  </button>
+                ) : (
+                  <button
+                    className="wishlist-btn"
+                    onClick={
+                      userid ? handleaddtocart : () => navigate("/login")
+                    }
+                    disabled={loading}
+                  >
+                    {loading ? "Processing..." : "Add to Cart"}
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>

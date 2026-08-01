@@ -31,6 +31,11 @@ import QAPage from "./chat/QAPage";
 // history page
 import History from "./History/History";
 
+// cart page
+import Cart from "./Cart/Cart";
+
+import CartPurchase from "./CartPurchase/CartPurchase";
+
 export {
   Home,
   Explore,
@@ -48,4 +53,6 @@ export {
   AllUser,
   EditUserForm,
   History,
+  Cart,
+  CartPurchase
 };

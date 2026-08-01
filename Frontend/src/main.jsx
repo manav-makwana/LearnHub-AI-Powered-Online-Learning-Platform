@@ -22,6 +22,8 @@ import {
   AllUser,
   EditUserForm,
   History,
+  Cart,
+  CartPurchase,
 } from "./Pages/index.js";
 import {
   InstructorLayout,
@@ -75,6 +77,10 @@ createRoot(document.getElementById("root")).render(
             <Route path="QAPage/:id" element={<QAPage />} />
             {/* history page */}
             <Route path="history" element={<History />} />
+            {/* cart page */}
+            <Route path="cart" element={<Cart />} />
+            {/* cart purchase page */}
+            <Route path="cart/purchase" element={<CartPurchase />} />
             {/* admin pages */}
             <Route path="admin" element={<AdminLayout />}>
               <Route path="alluser" element={<AllUser />} />

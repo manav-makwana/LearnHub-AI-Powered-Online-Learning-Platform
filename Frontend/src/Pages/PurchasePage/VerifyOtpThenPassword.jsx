@@ -29,7 +29,7 @@ export default function VerifyOtpThenPassword() {
     } catch (error) {
       setLoading(false);
       console.log(error);
-    } finally {
+    } finally { 
       setLoading(false);
     }
   };
