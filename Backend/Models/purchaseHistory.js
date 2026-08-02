@@ -3,7 +3,7 @@ import mongoose, { Schema } from "mongoose";
 const historySchema = new mongoose.Schema(
   {
     user_id: {
-      type: Schema.Types.ObjectId,
+      type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
       unique: true,
@@ -11,7 +11,7 @@ const historySchema = new mongoose.Schema(
     courses: [
       {
         course_id: {
-          type: Schema.Types.ObjectId,
+          type: mongoose.Schema.Types.ObjectId,
           ref: "Course",
           required: true,
         },
@@ -25,6 +25,6 @@ const historySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const History = mongoose.model("History", historySchema);
+const PurchaseHistory = mongoose.model("PurchaseHistory", historySchema);
 
-export default History;
+export default PurchaseHistory;

@@ -12,7 +12,6 @@ export default function VerifyOtpThenPassword() {
   const [password, setPassword] = useState("");
   const [otpVerified, setOtpVerified] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [passwordverified, setPasswordveified] = useState(false);
   const [courseinfo, setCourseinfo] = useState({});
   const { id: course_id } = useParams();
 
@@ -29,7 +28,7 @@ export default function VerifyOtpThenPassword() {
     } catch (error) {
       setLoading(false);
       console.log(error);
-    } finally { 
+    } finally {
       setLoading(false);
     }
   };
@@ -87,13 +86,13 @@ export default function VerifyOtpThenPassword() {
 
       if (res.data.success) {
         // purchase entry in DB
-        const res = await api.post("/purchase/buycourse", {
+        const res = await api.post("/purchaseHistory/purchase/buycourse", {
           course_id,
           userid,
         });
         if (res.data.success) {
           alert(" purchased course successfully");
-          setPasswordveified(true);
+          navigate(`/showpage/${course_id}`);
         }
       }
     } catch (err) {
@@ -105,11 +104,6 @@ export default function VerifyOtpThenPassword() {
     } finally {
       setLoading(false);
     }
-  };
-
-  // handle go to course showpage
-  const handlehomeback = () => {
-    navigate(`/showpage/${course_id}`);
   };
 
   const handleKeyDownForOtp = (e) => {
@@ -125,96 +119,131 @@ export default function VerifyOtpThenPassword() {
   };
 
   return (
-    <div className="verify-container">
+    <div className="verify-page">
       <div className="verify-card">
-        <h2 className="heading-main">Verification</h2>
+        {/* Header */}
+        <div className="verify-header">
+          <h2>Secure Purchase</h2>
+          <p>Complete verification to buy this course.</p>
+        </div>
+
+        {/* Progress */}
+        <div className="progress">
+          <div className={`step ${step >= 1 ? "active" : ""}`}>
+            <span>1</span>
+            <p>Course</p>
+          </div>
+
+          <div className="line"></div>
+
+          <div className={`step ${step >= 2 ? "active" : ""}`}>
+            <span>2</span>
+            <p>OTP</p>
+          </div>
+
+          <div className="line"></div>
+
+          <div className={`step ${step >= 3 ? "active" : ""}`}>
+            <span>3</span>
+            <p>Password</p>
+          </div>
+        </div>
+
         {step === 1 && (
           <div className="course-box">
-            <img src={courseinfo.image} alt="course" className="course-img" />
+            <img
+              src={
+                courseinfo.image
+                  ? `${import.meta.env.VITE_CLOUDFRONT_URL}/${courseinfo.image}`
+                  : ""
+              }
+              alt={courseinfo.title}
+              className="course-img"
+            />
 
             <h3>{courseinfo.title}</h3>
+
             <p className="desc">{courseinfo.description}</p>
 
-            <p className="topic">
-              <strong>Topic:</strong> {courseinfo.mainContent}
-            </p>
+            <div className="course-details">
+              <div>
+                <small>Category</small>
+                <strong>{courseinfo.category}</strong>
+              </div>
+
+              <div>
+                <small>Topic</small>
+                <strong>{courseinfo.mainContent}</strong>
+              </div>
+            </div>
 
             <div className="price-box">
               <span className="original">₹{courseinfo.Oprice}</span>
+
               <span className="discount">₹{courseinfo.Dprice}</span>
             </div>
 
-            <button className="buybutton" onClick={send_otp}>
-              {loading ? "Buying..." : "Buy Now"}
-            </button>
             <button
-              className="buybutton"
+              className="primary-btn"
+              onClick={send_otp}
               disabled={loading}
-              onClick={() => navigate(-1)}
             >
-              buy later
+              Buy Course
+            </button>
+
+            <button className="secondary-btn" onClick={() => navigate(-1)}>
+              Buy Later
             </button>
           </div>
         )}
 
         {step === 2 && (
-          <>
+          <div className="step-box">
+            <h3>Email Verification</h3>
+
             <input
               type="text"
+              maxLength={6}
               placeholder="Enter OTP"
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
-              className="verify-input"
-              required
-              maxLength={6}
               onKeyDown={handleKeyDownForOtp}
             />
 
             <button
-              className="button"
+              className="primary-btn"
+              disabled={otpVerified}
               onClick={handleVerifyOtp}
-              disabled={loading}
             >
-              {loading ? "Verifying..." : "Verify OTP"}
+              Verify OTP
             </button>
 
             <button
-              onClick={() => setStep(3)}
+              className="success-btn"
               disabled={!otpVerified}
-              className={`next-btn ${otpVerified ? "active" : ""}`}
+              onClick={() => setStep(3)}
             >
-              Next
+              Continue
             </button>
-          </>
+          </div>
         )}
 
         {step === 3 && (
-          <>
+          <div className="step-box">
+            <h3>Password Verification</h3>
+
             <input
               type="password"
               placeholder="Enter Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="verify-input"
-              required
               onKeyDown={handleKeyDownForPassword}
             />
 
-            <button
-              className="button"
-              onClick={handleVerifyPassword}
-              disabled={loading}
-            >
-              {loading ? "Verifying..." : "Verify Password"}
+            <button className="primary-btn" onClick={handleVerifyPassword}>
+              Verify Password
             </button>
-            <button
-              disabled={!passwordverified}
-              className={`next-btn ${passwordverified ? "active" : ""}`}
-              onClick={handlehomeback}
-            >
-              go to home
-            </button>
-          </>
+          </div>
         )}
       </div>
     </div>

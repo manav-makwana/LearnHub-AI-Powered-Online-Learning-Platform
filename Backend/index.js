@@ -15,11 +15,10 @@ import authrouter from "./routes/auth.route.js";
 import reviewrouter from "./routes/review.route.js";
 import verificationrouter from "./routes/verification.route.js";
 import profilerouter from "./routes/profile.route.js";
-import purchaserouter from "./routes/purchase.route.js";
 import uploadrouter from "./routes/upload.route.js";
 import adminrouter from "./routes/admin.route.js";
 import courseprogressrouter from "./routes/courseprogress.route.js";
-import historyrouter from "./routes/history.route.js";
+import purchaseHistoryrouter from "./routes/purchaseHistory.route.js";
 import s3router from "./routes/s3.route.js";
 import cartrouter from "./routes/cart.route.js";
 
@@ -79,8 +78,6 @@ app.use("/api/verification", verificationrouter);
 // user info routes
 app.use("/api/userinfo", profilerouter);
 
-// user purchase route
-app.use("/api/purchase", purchaserouter);
 
 // all upload
 app.use("/api/upload", uploadrouter);
@@ -92,14 +89,13 @@ app.use("/api/admin", adminrouter);
 app.use("/api/progress", courseprogressrouter);
 
 // history route
-app.use("/api/history", historyrouter);
+app.use("/api/purchaseHistory", purchaseHistoryrouter);
 
 // s3 route
 app.use("/api/s3", s3router);
 
 // cart route
 app.use("/api/cart", cartrouter);
-
 
 server.listen(Port, () => {
   console.log(`server is listening on port ${Port}`);

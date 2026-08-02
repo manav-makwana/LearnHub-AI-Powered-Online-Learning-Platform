@@ -75,8 +75,7 @@ export default function CartPurchase() {
       if (!passwordRes.data.success) return;
 
       // Purchase Course
-      const purchaseRes = await api.post("/purchase/buycourse", {
-        course_id,
+      const purchaseRes = await api.post("/purchaseHistory/purchase/cartPurchase", {
         userid,
       });
 

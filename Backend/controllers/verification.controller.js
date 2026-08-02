@@ -112,31 +112,6 @@ export const verify_password = async (req, res) => {
   }
 };
 
-export const verify_purchase = async (req, res) => {
-  try {
-    const { course_id, userid } = req.body;
-
-    const exists = await User.exists({
-      _id: userid,
-      $or: [{ ownCourses: course_id }, { courses: course_id }],
-    });
-
-    if (exists) {
-      return res.json({
-        purchased: true,
-        message: "Course already purchased",
-      });
-    }
-
-    return res.json({
-      purchased: false,
-      message: "Course not purchased",
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ success: false, error: err.message });
-  }
-};
 
 export const exist_email = async (req, res) => {
   try {

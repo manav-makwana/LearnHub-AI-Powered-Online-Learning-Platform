@@ -6,7 +6,11 @@ const HomeCourseCard = ({ course }) => {
     <div className="homecourse-card">
       <div className="homeimage-wrapper">
         <img
-          src={course.image}
+          src={
+            course.image
+              ? `https://d135a7isassvsr.cloudfront.net/${course.image}`
+              : null
+          }
           alt={course.title}
           className="homecourse-image"
         />

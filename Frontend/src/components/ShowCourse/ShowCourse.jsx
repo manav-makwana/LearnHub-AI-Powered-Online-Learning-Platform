@@ -80,7 +80,7 @@ export default function CourseShow({ course }) {
   const alreadypurchase = async () => {
     setLoading(true);
     try {
-      const res = await api.post("/verification/verify_purchase", {
+      const res = await api.post("/purchaseHistory/purchase/status", {
         userid,
         course_id,
       });
@@ -222,6 +222,9 @@ export default function CourseShow({ course }) {
       setLoading(false);
     }
   };
+
+  console.log(purchased);
+  
 
   return (
     <>

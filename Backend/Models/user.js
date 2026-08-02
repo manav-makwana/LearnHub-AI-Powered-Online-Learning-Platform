@@ -63,12 +63,6 @@ const userSchema = mongoose.Schema(
         ref: "Course",
       },
     ],
-    cartIds: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Course",
-      },
-    ],
     role: {
       type: String,
       enum: ["User", "Admin"],

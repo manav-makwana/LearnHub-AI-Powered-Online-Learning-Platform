@@ -69,7 +69,14 @@ export default function Cart() {
           <div className="cart-list">
             {cart.map((item) => (
               <div className="cart-item" key={item.course._id}>
-                <img src={item.course.image} alt={item.course.title} />
+                <img
+                  src={
+                    item.course.image
+                      ? `https://d135a7isassvsr.cloudfront.net/${item.course.image}`
+                      : null
+                  }
+                  alt={item.course.title}
+                />
 
                 <div className="cart-details">
                   <h2>{item.course.title}</h2>

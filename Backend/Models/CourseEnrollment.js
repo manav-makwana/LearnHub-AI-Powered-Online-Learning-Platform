@@ -3,13 +3,14 @@ import mongoose, { Schema } from "mongoose";
 const purchaseSchema = mongoose.Schema(
   {
     course_id: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Course",
       required: true,
       unique: true,
     },
     users_id: [
       {
-        type: Schema.Types.ObjectId,
+        type: mongoose.Schema.Types.ObjectId,
         ref: "User",
       },
     ],
@@ -17,6 +18,6 @@ const purchaseSchema = mongoose.Schema(
   { timestamps: true },
 );
 
-const Purchase = mongoose.model("Purchase", purchaseSchema);
+const CourseEnrollment = mongoose.model("CourseEnrollment", purchaseSchema);
 
-export default Purchase;
+export default CourseEnrollment;

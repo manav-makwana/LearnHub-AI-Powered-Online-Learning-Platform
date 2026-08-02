@@ -1,6 +1,6 @@
 import Course from "../Models/course.js";
 import User from "../Models/user.js";
-import Purchase from "../Models/purchase.js";
+import CourseEnrollment from "../Models/CourseEnrollment.js";
 import { deleteS3Object } from "../util/deleteS3Object.js";
 import { deleteFolder } from "../util/deleteFolder.js";
 
@@ -91,7 +91,7 @@ export const deletecourse = async (req, res) => {
         message: "User not found",
       });
     }
-    
+
     // Delete all files from S3
     await deleteFolder(`courses/${course._id}/`);
 
@@ -241,33 +241,40 @@ export const courseAllDetail = async (req, res) => {
   try {
     const courseList = req.body;
 
-    if (!courseList) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Course List not found" });
+    if (!Array.isArray(courseList) || courseList.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Course list not found",
+      });
     }
 
-    let purchasecourseinfo = [];
+    // Get all courses
+    const courses = await Course.find({
+      _id: { $in: courseList },
+    });
 
-    for (const id of courseList) {
-      const purchase = await Purchase.findOne({ course_id: id });
+    // Get enrollments with populated course details
+    const enrollments = await CourseEnrollment.find({
+      course_id: { $in: courseList },
+    }).populate("course_id");
 
-      const onecourseinfo = await Course.findById(id);
+    // Map enrollments by course id
+    const enrollmentMap = new Map(
+      enrollments.map((item) => [item.course_id._id.toString(), item]),
+    );
 
-      if (purchase) {
-        const finalcourseinfo = {
-          ...purchase.toObject(),
-          course_id: onecourseinfo,
-        };
-        purchasecourseinfo.push(finalcourseinfo);
-      } else {
-        const finalcourseinfo = {
-          course_id: onecourseinfo,
-        };
+    const purchasecourseinfo = courses.map((course) => {
+      const enrollment = enrollmentMap.get(course._id.toString());
 
-        purchasecourseinfo.push(finalcourseinfo);
+      if (enrollment) {
+        return enrollment;
       }
-    }
+
+      return {
+        course_id: course,
+        users_id: [],
+      };
+    });
 
     return res.status(200).json({
       success: true,
@@ -275,6 +282,7 @@ export const courseAllDetail = async (req, res) => {
     });
   } catch (error) {
     console.log(error);
+
     return res.status(500).json({
       success: false,
       message: error.message,
