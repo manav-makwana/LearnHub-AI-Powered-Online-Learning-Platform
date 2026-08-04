@@ -7,8 +7,6 @@ export const addToCart = async (req, res) => {
     const { courseId } = req.params;
     const userId = req.user.id;
 
-    console.log(courseId);
-
     // Check course exists
     const course = await Course.findById(courseId);
 
@@ -155,7 +153,7 @@ export const removeCart = async (req, res) => {
     const { userid } = req.params;
 
     console.log(userid);
-    
+
     const cart = await Cart.findOne({
       user: userid,
     });

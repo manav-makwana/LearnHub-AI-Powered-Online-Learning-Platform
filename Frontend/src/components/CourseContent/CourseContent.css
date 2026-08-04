@@ -1,0 +1,76 @@
+.coursecontent-container{
+    width:92%;
+    margin:40px auto;
+}
+
+.coursecontent-container h2{
+    font-size:34px;
+    margin-bottom:10px;
+}
+
+.coursecontent-summary{
+    color:#666;
+    margin-bottom:25px;
+    font-size:18px;
+}
+
+.coursecontent-card{
+    background:#fff;
+    border-radius:12px;
+    margin-bottom:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+    overflow:hidden;
+}
+
+.coursecontent-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 25px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.coursecontent-header:hover{
+    background:#f8faff;
+}
+
+.coursecontent-header h3{
+    margin:0;
+    font-size:20px;
+}
+
+.coursecontent-header span{
+    color:#666;
+    font-size:14px;
+}
+
+.coursecontent-videos{
+    border-top:1px solid #eee;
+}
+
+.coursecontent-video{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 25px;
+    border-bottom:1px solid #f2f2f2;
+}
+
+.coursecontent-video:last-child{
+    border:none;
+}
+
+.coursecontent-video div{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.coursecontent-video svg{
+    color:#2563eb;
+}
+
+.coursecontent-video:hover{
+    background:#fafafa;
+}

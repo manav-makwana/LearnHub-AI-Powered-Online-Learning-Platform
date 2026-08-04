@@ -57,12 +57,6 @@ const userSchema = mongoose.Schema(
     bio: {
       type: String,
     },
-    wishlist: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Course",
-      },
-    ],
     role: {
       type: String,
       enum: ["User", "Admin"],

@@ -1,4 +1,9 @@
-import { AllCommentBox, ShowCourse, CommentBox } from "../../components/index";
+import {
+  AllCommentBox,
+  ShowCourse,
+  CommentBox,
+  CourseContent,
+} from "../../components/index";
 import axios from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
@@ -42,6 +47,9 @@ export default function CoursePage() {
     <div>
       {/* showcourse details component */}
       <ShowCourse course={course} />
+
+      <CourseContent sections={course.courseVideos} />
+      <hr />
 
       {/* comment box component */}
       {auth && <CommentBox course_id={course_id} oncomplete={oncomplete} />}

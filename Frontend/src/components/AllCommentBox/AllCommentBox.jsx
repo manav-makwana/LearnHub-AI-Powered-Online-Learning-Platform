@@ -102,7 +102,7 @@ export default function AllCommentBox({
       <div className="commentshow-header">
         <h3>All Comments</h3>
         <select onChange={(e) => setFillter(e.target.value)}>
-          <option value="0">fillter by rating</option>
+          <option value="0">Filter by rating</option>
           <option value="5">5</option>
           <option value="4">4</option>
           <option value="3">3</option>

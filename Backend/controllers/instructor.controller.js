@@ -5,6 +5,8 @@ import { deleteS3Object } from "../util/deleteS3Object.js";
 import { deleteFolder } from "../util/deleteFolder.js";
 
 export const addcourse = async (req, res) => {
+  console.log(req.body);
+
   try {
     const {
       _id,
@@ -224,9 +226,7 @@ export const instructorinfo = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const fetchuser = await User.findById(id)
-      .populate("courses")
-      .populate("wishlist");
+    const fetchuser = await User.findById(id).populate("courses");
 
     res.json(fetchuser);
   } catch (error) {

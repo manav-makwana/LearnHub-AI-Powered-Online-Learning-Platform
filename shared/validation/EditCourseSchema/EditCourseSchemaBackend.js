@@ -1,29 +1,21 @@
 import { z } from "zod";
 
-// ---------------- VIDEO ----------------
-
 const videoSchema = z.object({
   _id: z.string().optional(),
 
   title: z.string().trim().min(3, "Video title is required"),
 
-  lectureUrl: z
-    .string()
-    .trim()
-    .min(1, "Lecture video is required"),
+  lectureUrl: z.string().trim().min(1, "Lecture video is required"),
 
   order: z.coerce.number(),
-});
 
-// ---------------- SECTION ----------------
+  duration: z.coerce.number(),
+});
 
 const sectionSchema = z.object({
   _id: z.string().optional(),
 
-  sectionTitle: z
-    .string()
-    .trim()
-    .min(3, "Section title is required"),
+  sectionTitle: z.string().trim().min(3, "Section title is required"),
 
   sectionOrder: z.coerce.number(),
 
@@ -31,8 +23,6 @@ const sectionSchema = z.object({
     .array(videoSchema)
     .min(1, "Each section must contain at least one video"),
 });
-
-// ---------------- COURSE ----------------
 
 export const editCourseSchema = z
   .object({
@@ -43,42 +33,23 @@ export const editCourseSchema = z
       .trim()
       .min(20, "Description must be at least 20 characters"),
 
-    created_by: z
-      .string()
-      .trim()
-      .min(3, "Instructor name is required"),
+    created_by: z.string().trim().min(3, "Instructor name is required"),
 
-    Oprice: z.coerce
-      .number()
-      .positive("Original price must be greater than 0"),
+    Oprice: z.coerce.number().positive("Original price must be greater than 0"),
 
-    Dprice: z.coerce
-      .number()
-      .nonnegative("Discount price cannot be negative"),
+    Dprice: z.coerce.number().nonnegative("Discount price cannot be negative"),
 
     category: z.string().min(1, "Category is required"),
 
     subCategory: z.string().min(1, "Sub-category is required"),
 
-    mainContent: z
-      .string()
-      .trim()
-      .min(5, "Main content is required"),
+    mainContent: z.string().trim().min(5, "Main content is required"),
 
-    language: z
-      .string()
-      .trim()
-      .min(2, "Language is required"),
+    language: z.string().trim().min(2, "Language is required"),
 
-    image: z
-      .string()
-      .trim()
-      .min(1, "Course image is required"),
+    image: z.string().trim().min(1, "Course image is required"),
 
-    previewVideo: z
-      .string()
-      .trim()
-      .min(1, "Preview video is required"),
+    previewVideo: z.string().trim().min(1, "Preview video is required"),
 
     courseVideos: z
       .array(sectionSchema)

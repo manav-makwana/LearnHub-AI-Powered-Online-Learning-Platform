@@ -19,6 +19,7 @@ import ForgetPassword from "./ForgetPassword/ForgetPassword";
 import AdminLayout from "./AdminLayout/AdminLayout";
 import AdminSideBar from "./AdminSideBar/AdminSideBar";
 import AdminHeader from "./AdminHeader/AdminHeader";
+import CourseContent from "./CourseContent/CourseContent";
 
 export {
   Header,
@@ -42,4 +43,5 @@ export {
   AdminLayout,
   AdminSideBar,
   AdminHeader,
+  CourseContent
 };

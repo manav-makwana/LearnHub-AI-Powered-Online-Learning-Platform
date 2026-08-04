@@ -6,8 +6,6 @@ import {
   getprofile,
   updateprofile,
   removeimage,
-  addtowishlist,
-  removefromwishlist,
 } from "../controllers/profile.controller.js";
 import validateSchema from "../Middleware/validateSchema.js";
 import { profileSchema } from "../../shared/validation/profileSchema.js";
@@ -23,17 +21,5 @@ router.put(
 );
 
 router.post("/deleteprofileimg", verifytoken, WrapAsync(removeimage));
-
-router.post(
-  "/addtowishlist/:id/:userid",
-  verifytoken,
-  WrapAsync(addtowishlist),
-);
-
-router.post(
-  "/removefromwishlist/:id/:userid",
-  verifytoken,
-  WrapAsync(removefromwishlist),
-);
 
 export default router;

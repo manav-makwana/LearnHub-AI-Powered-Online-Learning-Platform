@@ -8,16 +8,20 @@ import { useNavigate } from "react-router-dom";
 export default function Wishlist() {
   const userData = useSelector((state) => state.auth.userData);
 
-  const [user, setUser] = useState({});
+  const [wishlist, setWishlist] = useState([]);
 
   const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
 
-  const fetchuser = async () => {
+  const fetchWishlist = async () => {
     try {
-      const res = await api.get(`/instructor/user/${userData._id}`);
-      setUser(res.data);
+      const res = await api.get("/wishlist");
+        
+      
+      if (res.data.success) {
+        setWishlist(res.data.wishlist.courses);
+      }
     } catch (error) {
       console.log(error);
     } finally {
@@ -26,10 +30,8 @@ export default function Wishlist() {
   };
 
   useEffect(() => {
-    if (userData?._id) {
-      fetchuser();
-    }
-  }, [userData]);
+    fetchWishlist();
+  }, []);
 
   if (loading) {
     return <h2>Loading...</h2>;
@@ -51,11 +53,11 @@ export default function Wishlist() {
         </button>
       </div>
 
-      {!user?.wishlist?.length ? (
+      {!wishlist?.length ? (
         <h3>No courses in wishlist</h3>
       ) : (
         <div className="wishlist-grid">
-          {user.wishlist.map((course, index) => {
+          {wishlist.map((course, index) => {
             const { avgrating, raters } = calculaterating(
               course?.reviews || [],
             );

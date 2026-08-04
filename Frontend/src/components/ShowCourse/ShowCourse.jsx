@@ -48,21 +48,34 @@ export default function CourseShow({ course }) {
     setSections(course?.courseVideos?.length || 0);
   }, [course]);
 
-  // state for wishlist
+  // status for wishlist
   useEffect(() => {
-    setInWishlist(
-      userData?.wishlist?.some(
-        (id) => id.toString() === course?._id?.toString(),
-      ) || false,
-    );
-  }, [userData, course]);
+    const fetchWihslistStatus = async () => {
+      try {
+        const res = await api.get(`/wishlist/status/${course_id}`);
+
+        console.log(res.data);
+
+        if (res.data.success) {
+          setInWishlist(res.data.inwishlist);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    if (course_id) {
+      fetchWihslistStatus();
+    }
+  }, [course_id]);
 
   // status for cart
   useEffect(() => {
     const fetchCartStatus = async () => {
       try {
         const res = await api.get(`/cart/status/${course_id}`);
-
+        console.log(res.data);
+        
         if (res.data.success) {
           setInCart(res.data.inCart);
         }
@@ -145,9 +158,7 @@ export default function CourseShow({ course }) {
   const handleaddwishlist = async () => {
     setLoading(true);
     try {
-      const res = await api.post(
-        `/userinfo/addtowishlist/${course_id}/${userid}`,
-      );
+      const res = await api.post(`/wishlist/add/${course_id}/${userid}`);
       if (res.data.success) {
         alert(res.data.message);
         setInWishlist(true);
@@ -169,9 +180,9 @@ export default function CourseShow({ course }) {
   const handleremovewishlist = async () => {
     setLoading(true);
     try {
-      const res = await api.post(
-        `/userinfo/removefromwishlist/${course_id}/${userid}`,
-      );
+      const res = await api.delete(`/wishlist/remove/${course_id}/${userid}`);
+      console.log(res.data);
+      
       if (res.data.success) {
         alert(res.data.message);
         setInWishlist(false);
@@ -222,9 +233,6 @@ export default function CourseShow({ course }) {
       setLoading(false);
     }
   };
-
-  console.log(purchased);
-  
 
   return (
     <>

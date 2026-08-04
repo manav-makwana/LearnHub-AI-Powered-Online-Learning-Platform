@@ -15,12 +15,12 @@ import authrouter from "./routes/auth.route.js";
 import reviewrouter from "./routes/review.route.js";
 import verificationrouter from "./routes/verification.route.js";
 import profilerouter from "./routes/profile.route.js";
-import uploadrouter from "./routes/upload.route.js";
 import adminrouter from "./routes/admin.route.js";
 import courseprogressrouter from "./routes/courseprogress.route.js";
 import purchaseHistoryrouter from "./routes/purchaseHistory.route.js";
 import s3router from "./routes/s3.route.js";
 import cartrouter from "./routes/cart.route.js";
+import wishlistrouter from "./routes/wishlist.route.js";
 
 app.use(cookieParser());
 app.use(express.json({ limit: "500mb" }));
@@ -78,10 +78,6 @@ app.use("/api/verification", verificationrouter);
 // user info routes
 app.use("/api/userinfo", profilerouter);
 
-
-// all upload
-app.use("/api/upload", uploadrouter);
-
 // all admin route
 app.use("/api/admin", adminrouter);
 
@@ -96,6 +92,9 @@ app.use("/api/s3", s3router);
 
 // cart route
 app.use("/api/cart", cartrouter);
+
+// cart route
+app.use("/api/wishlist", wishlistrouter);
 
 server.listen(Port, () => {
   console.log(`server is listening on port ${Port}`);

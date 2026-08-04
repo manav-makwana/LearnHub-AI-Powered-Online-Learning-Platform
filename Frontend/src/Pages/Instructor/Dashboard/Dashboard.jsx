@@ -23,6 +23,8 @@ export default function Home() {
   const fetchuser = async () => {
     try {
       const res = await api.get(`/instructor/user/${userData._id}`);
+      console.log(res.data);
+      
       setUser(res.data);
       dispatch(setUserData(res.data));
     } catch (error) {

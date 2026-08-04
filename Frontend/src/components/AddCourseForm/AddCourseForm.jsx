@@ -7,7 +7,8 @@ import {
   courseSchema,
   sectionSchema,
 } from "../../../../shared/validation/AddCourseSchema/courseSchemaFrontend";
-import { uploadToS3 } from "../../utils/uploadToS3";
+import { uploadToS3 } from "../../utils/uploadToS3.js";
+import { getVideoDuration } from "../../utils/getVideoDuration .js";
 import { ObjectId } from "bson";
 
 export default function AddCourseForm() {
@@ -160,6 +161,12 @@ export default function AddCourseForm() {
         const videos = [];
 
         for (const video of section.videos) {
+          // Get duration before upload
+          const duration = await getVideoDuration(video.file);
+
+          console.log(duration);
+
+          // Upload to S3
           const lectureKey = await uploadToS3(
             video.file,
             `courses/${courseId}/lectures`,
@@ -168,6 +175,7 @@ export default function AddCourseForm() {
           videos.push({
             title: video.title,
             lectureUrl: lectureKey,
+            duration: duration,
             order: video.order,
           });
         }
@@ -232,6 +240,7 @@ export default function AddCourseForm() {
   return (
     <>
       <div className="form-container">
+        {loading && <div className="loading-overlay"></div>}
         <form onSubmit={handelsubmit} encType="multipart/form-data">
           <fieldset disabled={loading}>
             <div
@@ -328,7 +337,6 @@ export default function AddCourseForm() {
                     required
                   />
                   {errors.Dprice && <p className="error">{errors.Dprice}</p>}
-                  Section Title
                 </div>
               </div>
 

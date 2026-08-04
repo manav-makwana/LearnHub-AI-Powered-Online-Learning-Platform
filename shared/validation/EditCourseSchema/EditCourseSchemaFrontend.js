@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-// ---------------- IMAGE ----------------
-
 const imageSchema = z
   .instanceof(File)
   .refine((file) => file.type.startsWith("image/"), {
@@ -10,8 +8,6 @@ const imageSchema = z
   .refine((file) => file.size <= 5 * 1024 * 1024, {
     message: "Image size must be less than 5MB",
   });
-
-// ---------------- VIDEO ----------------
 
 const videoSchema = z
   .instanceof(File)
@@ -22,8 +18,6 @@ const videoSchema = z
     message: "Video size must be less than 500MB",
   });
 
-// ---------------- COURSE ----------------
-
 export const editCourseSchema = z
   .object({
     title: z.string().trim().min(5, "Title must be at least 5 characters"),
@@ -33,27 +27,17 @@ export const editCourseSchema = z
       .trim()
       .min(20, "Description must be at least 20 characters"),
 
-    created_by: z
-      .string()
-      .trim()
-      .min(3, "Instructor name is required"),
+    created_by: z.string().trim().min(3, "Instructor name is required"),
 
-    Oprice: z.coerce
-      .number()
-      .positive("Original price must be greater than 0"),
+    Oprice: z.coerce.number().positive("Original price must be greater than 0"),
 
-    Dprice: z.coerce
-      .number()
-      .nonnegative("Discount price cannot be negative"),
+    Dprice: z.coerce.number().nonnegative("Discount price cannot be negative"),
 
     category: z.string().min(1, "Category is required"),
 
     subCategory: z.string().min(1, "Sub-category is required"),
 
-    mainContent: z
-      .string()
-      .trim()
-      .min(5, "Main content is required"),
+    mainContent: z.string().trim().min(5, "Main content is required"),
 
     language: z.string().trim().min(2, "Language is required"),
 
@@ -65,8 +49,6 @@ export const editCourseSchema = z
     path: ["Dprice"],
     message: "Discount price cannot be greater than original price",
   });
-
-// ---------------- VIDEO ----------------
 
 const editVideoSchema = z
   .object({
@@ -95,10 +77,7 @@ const editVideoSchema = z
 const editSection = z.object({
   _id: z.string().optional(),
 
-  sectionTitle: z
-    .string()
-    .trim()
-    .min(3, "Section title is required"),
+  sectionTitle: z.string().trim().min(3, "Section title is required"),
 
   sectionOrder: z.number().optional(),
 
