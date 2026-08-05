@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import api from "../../../api/api";
+import { useEffect, useState, useRef } from "react";
+import axios from "axios";
 import "./AllUser.css";
-import { all } from "axios";
-import { useNavigate } from "react-router-dom";
+import api from "../../../api/api";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { MdDelete, MdEdit } from "react-icons/md";
 import { useSelector } from "react-redux";
 
@@ -10,13 +10,33 @@ export default function AllUser() {
   const [allUser, setAllUser] = useState([]);
   const [loading, setLoading] = useState(false);
   const userData = useSelector((state) => state.auth.userData);
+  const [searchparams, setSearchParams] = useSearchParams();
+  const search = searchparams.get("search");
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
   const navigate = useNavigate();
 
-  const fetchalluser = async () => {
+  const fetchalluser = async (pageNumber = 1) => {
     setLoading(true);
     try {
-      const res = await api.get("/admin/alluser");
-      setAllUser(res.data);
+      const res = await axios.get("http://localhost:8080/api/admin/alluser", {
+        params: {
+          search: search || undefined,
+          page: pageNumber,
+          limit: 15,
+        },
+        withCredentials: true,
+      });
+
+      const newUsers = res.data.alluser;
+
+      setAllUser((prev) => {
+        const updatedUser =
+          pageNumber === 1 ? newUsers : [...prev, ...newUsers];
+
+        setHasMore(updatedUser.length < res.data.total);
+        return updatedUser;
+      });
     } catch (error) {
       console.log(error);
     } finally {
@@ -25,7 +45,42 @@ export default function AllUser() {
   };
 
   useEffect(() => {
-    fetchalluser();
+    setPage(1);
+    setAllUser([]);
+    fetchalluser(1);
+  }, [search]);
+
+  useEffect(() => {
+    if (page > 1) {
+      fetchalluser(page);
+    }
+  }, [page]);
+
+  const loadingRef = useRef(false);
+  const hasMoreRef = useRef(true);
+
+  useEffect(() => {
+    loadingRef.current = loading;
+    hasMoreRef.current = hasMore;
+  }, [loading, hasMore]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (
+        window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight / 2 &&
+        !loadingRef.current &&
+        hasMoreRef.current
+      ) {
+        setPage((prev) => prev + 1);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   const deleteuser = async (userid) => {
@@ -55,6 +110,14 @@ export default function AllUser() {
     }
   };
 
+  if (loading && page === 1) {
+    return (
+      <div className="loading-page">
+        <h1>Loading Users...</h1>
+      </div>
+    );
+  }
+
   return (
     <div className="alluser-container">
       <div className="alluser-header">
@@ -68,7 +131,7 @@ export default function AllUser() {
               <img
                 src={
                   user.profileImage
-                    ? user.profileImage
+                    ? `${import.meta.env.VITE_CLOUDFRONT_URL}/${user.profileImage}`
                     : user.gender === "male"
                       ? "https://img.freepik.com/premium-vector/male-face-avatar-icon-set-flat-design-social-media-profiles_1281173-3806.jpg?w=360"
                       : user.gender === "female"
@@ -154,6 +217,9 @@ export default function AllUser() {
           </div>
         ))}
       </div>
+      {loading && page > 1 && (
+        <div className="loading-more">Loading more users...</div>
+      )}
     </div>
   );
 }

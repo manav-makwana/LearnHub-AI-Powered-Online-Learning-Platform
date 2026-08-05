@@ -10,6 +10,7 @@ import {
   editSectionSchema,
 } from "../../../../shared/validation/EditCourseSchema/EditCourseSchemaFrontend";
 import { uploadToS3 } from "../../utils/uploadToS3";
+import { getVideoDuration } from "../../utils/getVideoDuration .js";
 
 export default function EditCourseForm() {
   // extract id from URL
@@ -87,7 +88,7 @@ export default function EditCourseForm() {
 
   useEffect(() => {
     fetchCourse();
-  }, []);
+  }, [course_id]);
 
   // form handle input fileds
   const handleChange = (e) => {
@@ -246,8 +247,11 @@ export default function EditCourseForm() {
         for (const video of section.videos) {
           let lectureUrl = video.lectureUrl;
 
-          // upload only if user selected a new file
+          let duration = video.duration || 0;
+
           if (video.file instanceof File) {
+            duration = await getVideoDuration(video.file);
+
             lectureUrl = await uploadToS3(
               video.file,
               `courses/${course_id}/lectures`,
@@ -259,6 +263,7 @@ export default function EditCourseForm() {
             _id: video._id,
             title: video.title,
             order: video.order,
+            duration,
             lectureUrl,
           });
         }

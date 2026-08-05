@@ -101,7 +101,7 @@ function Header() {
       </div>
 
       <div className="header-center">
-        {location.pathname === "/explore" && <SearchBox />}
+        {location.pathname === "/explore" || location.pathname === "/admin/alluser"   && <SearchBox />}
       </div>
 
       <div className="header-right">

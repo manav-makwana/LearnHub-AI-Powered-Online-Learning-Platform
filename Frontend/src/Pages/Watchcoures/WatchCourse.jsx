@@ -246,7 +246,8 @@ export default function WatchCourse() {
             <div className="video-wrapper" ref={wrapperRef}>
               <video
                 ref={videoRef}
-                key={selectedVideo}
+                key={selectedVideo?._id}
+                src={`${import.meta.env.VITE_CLOUDFRONT_URL}/${selectedVideo.lectureUrl}`}
                 className="main-video-player"
                 controls={false}
                 controlsList="nodownload"
@@ -256,12 +257,7 @@ export default function WatchCourse() {
                 onContextMenu={(e) => e.preventDefault()}
                 onTimeUpdate={handleTimeUpdate}
                 onLoadedMetadata={handleLoadedMetadata}
-              >
-                <source
-                  src={`${import.meta.env.VITE_CLOUDFRONT_URL}/${selectedVideo.lectureUrl}`}
-                  type="video/mp4"
-                />
-              </video>
+              />
               <div className="video-click-layer" onClick={togglePlay}></div>
               <div className="custom-controls">
                 <div className="progress-container">

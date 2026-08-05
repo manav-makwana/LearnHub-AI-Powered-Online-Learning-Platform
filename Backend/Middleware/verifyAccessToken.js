@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 
 const verifyAccessToken = (req, res, next) => {
-  const token = req.cookies?.accessToken;
+  const token = req.cookies?.accessToken;  
   if (!token) {
     return res.status(401).json({ message: "Not authenticated" });
   }

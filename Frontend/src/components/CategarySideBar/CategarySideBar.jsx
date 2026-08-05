@@ -54,7 +54,7 @@ export default function CategarySideBar() {
                   {cat.name}
                 </div>
                 <span className="arrow" onClick={() => toggleSub(index)}>
-                  {activeIndex === null ? "⇓" : "⇑"}
+                 {activeIndex === index ? "⇑" : "⇓"}
                 </span>
               </div>
 

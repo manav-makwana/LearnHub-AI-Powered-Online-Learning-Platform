@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import api from "../../../api/api";
+import { uploadToS3 } from "../../../utils/uploadToS3";
 
 export default function EditUserForm() {
   const [user, setUser] = useState({
@@ -32,7 +33,8 @@ export default function EditUserForm() {
 
     try {
       const res = await api.get(`/instructor/user/${id}`);
-
+      console.log(res.data);
+      
       setUser({
         ...res.data,
         fullname: {
@@ -75,39 +77,49 @@ export default function EditUserForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
+
     setLoading(true);
+
     try {
-      const formData = new FormData();
+      let profileImage = user.profileImage;
 
-      formData.append("username", user.username);
-      formData.append("email", user.email);
-      formData.append("firstname", user.fullname.firstname);
-      formData.append("middlename", user.fullname.middlename);
-      formData.append("lastname", user.fullname.lastname);
-      formData.append("number", user.number);
-      formData.append("gender", user.gender);
-      formData.append("birthDate", user.birthDate);
-      formData.append("address", user.address);
-      formData.append("bio", user.bio);
-      formData.append("role", user.role);
-
+      // Upload new image to S3
       if (file) {
-        formData.append("profileImage", file);
+        profileImage = await uploadToS3(file, `profileImage/${user._id}`);
       }
 
-      const res = await api.put(`/admin/edituser/${id}`, formData);
+      const payload = {
+        username: user.username,
+        email: user.email,
+        fullname: {
+          firstname: user.fullname.firstname,
+          middlename: user.fullname.middlename,
+          lastname: user.fullname.lastname,
+        },
+        number: user.number,
+        gender: user.gender,
+        birthDate: user.birthDate,
+        address: user.address,
+        bio: user.bio,
+        role: user.role,
+        profileImage,
+      };
+
+      const res = await api.put(`/admin/edituser/${id}`, payload);
 
       if (res.data.success) {
         alert(res.data.message);
         navigate("/admin/alluser");
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      alert(error.response?.data?.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
   };
-
   if (loading) {
     return <div className="edit-user-loading">Loading...</div>;
   }
@@ -124,14 +136,22 @@ export default function EditUserForm() {
                 src={
                   file
                     ? URL.createObjectURL(file)
-                    : user.profileImage ||
+                    : `${import.meta.env.VITE_CLOUDDRONT_URL}/${user.profileImage}` ||
                       "https://cdn-icons-png.flaticon.com/512/149/149071.png"
                 }
                 alt="profile"
               />
             </div>
 
-            <input type="file" onChange={(e) => setFile(e.target.files[0])} />
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const selected = e.target.files[0];
+                if (!selected) return;
+                setFile(selected);
+              }}
+            />
           </div>
 
           <div className="form-grid">

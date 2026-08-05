@@ -28,6 +28,11 @@ export const sectionSchema = z
 
 export const createCourseSchema = z
   .object({
+
+    _id: z.string().regex(/^[a-fA-F0-9]{24}$/, {
+      message: "Invalid MongoDB ObjectId",
+    }),
+    
     title: z.string().trim().min(5, "Title must be at least 5 characters"),
 
     description: z

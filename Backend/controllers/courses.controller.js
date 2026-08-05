@@ -27,20 +27,19 @@ export const allcourse = async (req, res) => {
       ];
     }
 
-    let sortOption = {};
-
-    if (req.query.sort === "price_asc") {
-      sortOption.Dprice = 1;
-    } else if (req.query.sort === "price_desc") {
-      sortOption.Dprice = -1;
-    }
+    const sortOption =
+      req.query.sort === "price_asc"
+        ? { Dprice: 1 }
+        : req.query.sort === "price_desc"
+          ? { Dprice: -1 }
+          : { createdAt: -1 };
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
     const courses = await Course.find(filter)
       .select("title image description Oprice Dprice created_by mainContent")
       .sort(sortOption)
-      .skip((page - 1) * limit)
-      .limit(limit)
+      .skip(skip)
+      .limit(parseInt(limit))
       .lean();
     const total = await Course.countDocuments(filter);
 

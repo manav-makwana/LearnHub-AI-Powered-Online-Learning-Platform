@@ -17,7 +17,6 @@ const validateSchema = (schema) => {
     const result = schema.safeParse(data);
 
     console.log(result);
-    
 
     if (!result.success) {
       return res.status(400).json({

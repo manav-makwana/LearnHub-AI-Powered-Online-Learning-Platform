@@ -2,22 +2,16 @@ import { Outlet } from "react-router-dom";
 import "./App.css";
 import { Header } from "./components/index";
 import { Footer } from "./components/index";
-import {  useState } from "react";
-import { CartContext } from "./context/cartcontext";
+import { useState } from "react";
 
 function App() {
-  
-  const [cart, setCart] = useState([]);
-
   return (
     <>
-      <CartContext value={{ cart, setCart }}>
-        <Header />
-        <div className="main-content">
-          <Outlet />
-        </div>
-        <Footer />
-      </CartContext>
+      <Header />
+      <div className="main-content">
+        <Outlet />
+      </div>
+      <Footer />
     </>
   );
 }

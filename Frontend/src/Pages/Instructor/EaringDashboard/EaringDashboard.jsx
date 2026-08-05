@@ -86,7 +86,11 @@ export default function EaringDashboard() {
             <div className="earningdash-course-card" key={index}>
               <img
                 className="earningdash-course-image"
-                src={course?.course_id?.image}
+                src={
+                  course?.course_id?.image
+                    ? `${import.meta.env.VITE_CLOUDFRONT_URL}/${course?.course_id?.image}`
+                    : null
+                }
                 alt={course?.course_id?.title}
               />
 

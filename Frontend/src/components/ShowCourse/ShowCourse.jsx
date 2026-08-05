@@ -7,8 +7,6 @@ import { useSelector } from "react-redux";
 import PasswordVerifyBox from "../PasswordVerify/PasswordVerifyBox";
 import { useDispatch } from "react-redux";
 import { setUserData } from "../../context/authSlice";
-import { useContext } from "react";
-import { CartContext } from "../../context/cartcontext";
 
 export default function CourseShow({ course }) {
   const [avgrating, setAvgrating] = useState(0);
@@ -28,8 +26,6 @@ export default function CourseShow({ course }) {
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
-  const { cart, setCart } = useContext(CartContext);
 
   // useEffect foe calculating avg rating and total raters
   useEffect(() => {
@@ -75,7 +71,7 @@ export default function CourseShow({ course }) {
       try {
         const res = await api.get(`/cart/status/${course_id}`);
         console.log(res.data);
-        
+
         if (res.data.success) {
           setInCart(res.data.inCart);
         }
@@ -182,7 +178,7 @@ export default function CourseShow({ course }) {
     try {
       const res = await api.delete(`/wishlist/remove/${course_id}/${userid}`);
       console.log(res.data);
-      
+
       if (res.data.success) {
         alert(res.data.message);
         setInWishlist(false);
@@ -285,17 +281,16 @@ export default function CourseShow({ course }) {
           </div>
 
           <div className="showbtn-group">
-            {userData?._id &&
-              (userData._id === course.owner || userData.role === "Admin") && (
-                <>
-                  <button className="showedit-btn" onClick={handleedit}>
-                    Edit
-                  </button>
-                  <button className="showdelete-btn" onClick={handledelete}>
-                    {loading ? "Deleting...." : "Delete"}
-                  </button>
-                </>
-              )}
+            {userData?._id && userData._id === course.owner && (
+              <>
+                <button className="showedit-btn" onClick={handleedit}>
+                  Edit
+                </button>
+                <button className="showdelete-btn" onClick={handledelete}>
+                  {loading ? "Deleting...." : "Delete"}
+                </button>
+              </>
+            )}
             <button className="showback-btn" onClick={backbtn}>
               Back
             </button>

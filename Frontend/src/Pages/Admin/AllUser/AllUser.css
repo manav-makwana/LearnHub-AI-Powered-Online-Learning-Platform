@@ -1,23 +1,18 @@
-/* AllUser.css */
-
 .alluser-container {
   min-height: 100vh;
-  background: azure;
-  padding: 0 30px;
+  background: #f8fafc;
+  padding: 30px;
+  max-width: 1500px;
+  margin: auto;
   font-family: "Segoe UI", sans-serif;
 }
 
-.alluser-header {
-  margin-bottom: 30px;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
 .alluser-header h1 {
-  font-size: 2rem;
-  color: #1e293b;
-  font-weight: 700;
   text-align: center;
+  font-size: 2rem;
+  color: #0f172a;
+  font-weight: 700;
+  margin-bottom: 20px;
 }
 
 .user-grid {
@@ -27,25 +22,25 @@
 }
 
 .user-card {
-  background: white;
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
-  transition: 0.3s ease;
-  border: 1px solid #e2e8f0;
-
   display: flex;
   flex-direction: column;
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  height: 100%;
 }
 
 .user-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+  transform: translateY(-6px);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.12);
 }
 
 .user-top {
   background: linear-gradient(135deg, #2563eb, #3b82f6);
-  padding: 25px;
+  padding: 28px;
   display: flex;
   justify-content: center;
 }
@@ -55,24 +50,24 @@
   height: 110px;
   border-radius: 50%;
   object-fit: cover;
-  border: 4px solid white;
-  background: white;
+  border: 4px solid #fff;
+  background: #fff;
 }
 
 .user-body {
-  padding: 22px;
   display: flex;
   flex-direction: column;
   flex: 1;
+  padding: 22px;
 }
 
 .user-name {
   text-align: center;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .user-name h2 {
-  font-size: 1.3rem;
+  font-size: 22px;
   color: #0f172a;
   margin-bottom: 5px;
 }
@@ -80,6 +75,7 @@
 .user-name p {
   color: #64748b;
   font-size: 14px;
+  word-break: break-word;
 }
 
 .user-info {
@@ -91,39 +87,39 @@
 
 .info-item {
   background: #f8fafc;
-  padding: 10px 14px;
   border-radius: 10px;
+  padding: 10px 14px;
   font-size: 14px;
   color: #334155;
   word-break: break-word;
+  line-height: 1.5;
 }
 
 .info-item span {
-  font-weight: 600;
+  font-weight: 700;
   color: #0f172a;
 }
 
 .user-actions {
   display: flex;
   gap: 12px;
-  margin-top: auto;
-  padding-top: 20px;
+  padding: 20px 22px 22px;
 }
 
 .edit-btn,
 .delete-btn {
   flex: 1;
+  height: 45px;
   border: none;
-  padding: 12px;
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
   font-size: 15px;
   font-weight: 600;
-  transition: 0.3s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
+  transition: 0.25s;
 }
 
 .edit-btn {
@@ -133,7 +129,6 @@
 
 .edit-btn:hover {
   background: #1d4ed8;
-  transform: translateY(-2px);
 }
 
 .delete-btn {
@@ -143,20 +138,75 @@
 
 .delete-btn:hover {
   background: #dc2626;
-  transform: translateY(-2px);
+}
+
+/* Initial Loading */
+
+.loading-page {
+  min-height: 80vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.loading-page h1 {
+  color: #2563eb;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+/* Infinite Scroll Loading */
+
+.loading-more {
+  width: fit-content;
+  margin: 35px auto;
+  padding: 12px 28px;
+  border-radius: 50px;
+  background: white;
+  color: #2563eb;
+  font-weight: 600;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.loading-more::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: alluser-spin 0.8s linear infinite;
+}
+
+@keyframes alluser-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 992px) {
+  .user-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
   .alluser-container {
-    padding: 15px;
+    padding: 20px 15px;
   }
 
-  .alluser-header {
-    flex-direction: column;
-    align-items: flex-start;
+  .alluser-header h1 {
+    font-size: 28px;
   }
 
   .user-grid {
     grid-template-columns: 1fr;
+  }
+
+  .user-actions {
+    flex-direction: column;
   }
 }

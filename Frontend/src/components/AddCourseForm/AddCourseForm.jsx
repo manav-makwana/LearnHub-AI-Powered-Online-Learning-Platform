@@ -133,6 +133,8 @@ export default function AddCourseForm() {
       }
 
       setErrors(fieldErrors);
+      console.log(fieldErrors);
+      
       alert("some thing went wrong please check and try again!");
       return;
     }
@@ -164,7 +166,6 @@ export default function AddCourseForm() {
           // Get duration before upload
           const duration = await getVideoDuration(video.file);
 
-          console.log(duration);
 
           // Upload to S3
           const lectureKey = await uploadToS3(
@@ -189,13 +190,14 @@ export default function AddCourseForm() {
 
       // Final payload (JSON)
       const payload = {
-        _id: courseId,
+        _id: String(courseId),
         ...courseData,
         image: imageKey,
         previewVideo: previewKey,
         courseVideos: updatedSections,
       };
-
+      console.log(payload);
+      
       const res = await api.post("/instructor/addcourse", payload);
       alert(res.data.message);
       setLoading(false);

@@ -6,8 +6,8 @@ import "./Explore.css";
 
 export default function Explore() {
   const [courses, setCourse] = useState([]);
-  const [loading, setLoading] = useState(true); // first load
-  const [loadingMore, setLoadingMore] = useState(false); // pagination
+  const [loading, setLoading] = useState(true); 
+  const [loadingMore, setLoadingMore] = useState(false); 
   const navigate = useNavigate();
   const [searchparams, setSearchParams] = useSearchParams();
   const search = searchparams.get("search");
