@@ -1,5 +1,7 @@
 import User from "../Models/user.js";
 import Course from "../Models/course.js";
+import Cart from "../Models/cart.js";
+import Wishlist from "../Models/wishlist.js";
 import { deleteS3Object } from "../util/deleteS3Object.js";
 import { deleteFolder } from "../util/deleteFolder.js";
 
@@ -38,7 +40,10 @@ export const deleteuser = async (req, res) => {
   const { id } = req.params;
   try {
     const deleteuser = await User.findByIdAndDelete(id);
+    await Cart.findOneAndDelete({ user: id });
+    await Wishlist.findOneAndDelete({ user: id });
     await deleteFolder(`profileImage/${id}`);
+
     if (deleteuser) {
       return res.json({
         success: true,

@@ -85,20 +85,20 @@ export default function AllUser() {
 
   const deleteuser = async (userid) => {
     const deleteconfirm = confirm("Are you sure to delete user");
-    if (!userid) return;
-    if (deleteconfirm) {
-      setLoading(true);
-      try {
-        const res = await api.delete(`/admin/deleteuser/${userid}`);
-        if (res.data.success) {
-          alert("User Delete Successfully");
-          fetchalluser();
-        }
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
+    if (!deleteconfirm || !userid) {
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await api.delete(`/admin/deleteuser/${userid}`);
+      if (res.data.success) {
+        alert("User Delete Successfully");
+        fetchalluser();
       }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 

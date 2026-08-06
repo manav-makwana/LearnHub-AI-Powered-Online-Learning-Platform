@@ -75,14 +75,17 @@ export default function CartPurchase() {
       if (!passwordRes.data.success) return;
 
       // Purchase Course
-      const purchaseRes = await api.post("/purchaseHistory/purchase/cartPurchase", {
-        userid,
-      });
+      const purchaseRes = await api.post(
+        "/purchaseHistory/purchase/cartPurchase",
+        {
+          userid,
+        },
+      );
 
       if (purchaseRes.data.success) {
         // Remove from cart
+        await api.post(`/verification/sendCoursePurchaseEmailCart/${userid}`);
         await api.delete(`/cart/removecart/${userid}`);
-
         alert("Course purchased successfully.");
         navigate(`/explore`);
       }

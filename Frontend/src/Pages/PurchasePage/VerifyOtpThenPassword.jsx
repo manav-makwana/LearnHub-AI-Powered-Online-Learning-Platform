@@ -94,6 +94,9 @@ export default function VerifyOtpThenPassword() {
           alert(" purchased course successfully");
           navigate(`/showpage/${course_id}`);
         }
+        await api.post(
+          `/verification/sendCoursePurchaseEmail/${userid}/${course_id}`,
+        );
       }
     } catch (err) {
       if (err.response) {

@@ -104,9 +104,6 @@ export const deletecourse = async (req, res) => {
 
     await user.save();
 
-    // Delete reviews if required
-    // await Review.deleteMany({ _id: { $in: course.reviews } });
-
     // Delete course document
     await Course.findByIdAndDelete(id);
 

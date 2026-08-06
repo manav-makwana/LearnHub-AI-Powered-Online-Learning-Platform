@@ -130,6 +130,26 @@ export default function CourseShow({ course }) {
     }
   };
 
+  const handleAdminDelete = async () => {
+    const deleteconfirm = confirm("Are you sure to delete course");
+    if (!deleteconfirm) {
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await api.delete(
+        `/instructor/deletecourse/${course._id}/${userid}`,
+      );
+
+      alert(res.data.message);
+      navigate("/instructor/dashboard");
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // handle edit
   const handleedit = () => {
     navigate(`/instructor/editcourse/${course._id}`);
@@ -281,16 +301,25 @@ export default function CourseShow({ course }) {
           </div>
 
           <div className="showbtn-group">
-            {userData?._id && userData._id === course.owner && (
-              <>
-                <button className="showedit-btn" onClick={handleedit}>
-                  Edit
-                </button>
-                <button className="showdelete-btn" onClick={handledelete}>
-                  {loading ? "Deleting...." : "Delete"}
-                </button>
-              </>
-            )}
+            {userData?._id &&
+              (userData._id === course.owner || userData.role === "Admin") && (
+                <>
+                  <button className="showedit-btn" onClick={handleedit}>
+                    Edit
+                  </button>
+
+                  <button
+                    className="showdelete-btn"
+                    onClick={
+                      userData.role !== "Admin"
+                        ? handledelete
+                        : handleAdminDelete
+                    }
+                  >
+                    {loading ? "Deleting..." : "Delete"}
+                  </button>
+                </>
+              )}
             <button className="showback-btn" onClick={backbtn}>
               Back
             </button>
