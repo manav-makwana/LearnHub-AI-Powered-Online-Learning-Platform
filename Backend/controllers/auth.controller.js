@@ -55,8 +55,8 @@ export const login = async (req, res) => {
       return res.status(400).json({ message: "Email Not Found" });
     }
 
-    if(role!==user.role){
-       return res.status(400).json({ message: "role is Not Match" });
+    if (role !== user.role) {
+      return res.status(400).json({ message: "role is Not Match" });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -97,13 +97,12 @@ export const logout = (req, res) => {
 };
 
 export const refresh = (req, res) => {
-  const refreshToken = req.cookies.refreshToken;
-
-  if (!refreshToken) {
-    return res.status(401).json({ message: "No refresh token" });
-  }
-
   try {
+    const refreshToken = req.cookies.refreshToken;
+
+    if (!refreshToken) {
+      return res.status(401).json({ message: "No refresh token" });
+    }
     const decoded = jwt.verify(refreshToken, process.env.JWT_SECRET);
 
     const newAccessToken = jwt.sign(

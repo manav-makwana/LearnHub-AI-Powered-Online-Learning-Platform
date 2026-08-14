@@ -1,86 +1,226 @@
 .homecourse-card {
-  width: 640px;
+  width: 100%;
   height: 230px;
+
+  display: flex;
+
   background: #ffffff;
   border-radius: 16px;
   overflow: hidden;
+
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s ease;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+
   cursor: pointer;
+
   font-family: "Segoe UI", sans-serif;
-  display: flex;
 }
 
 .homecourse-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+  transform: translateY(-5px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.14);
 }
 
+/* Image section */
 .homeimage-wrapper {
-  flex: 1;
-  height: 100%;
   position: relative;
+
+  width: 45%;
+  min-width: 0;
+  height: 100%;
+
+  overflow: hidden;
 }
 
 .homecourse-image {
   width: 100%;
   height: 100%;
+
+  display: block;
+
   object-fit: cover;
+
+  transition: transform 0.3s ease;
 }
 
-.homecourse-content {
-  flex: 1;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.homecourse-card:hover .homecourse-image {
+  transform: scale(1.04);
 }
 
+/* Badge */
 .homeplatform-badge {
   position: absolute;
-  bottom: 12px;
+
   left: 12px;
-  background: #1e3a8a;
-  color: #fff;
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 500;
-}
+  bottom: 12px;
 
-.homecourse-title {
-  font-size: 18px;
+  padding: 6px 10px;
+
+  background: rgba(30, 58, 138, 0.95);
+  color: #ffffff;
+
+  border-radius: 7px;
+
+  font-size: 11px;
   font-weight: 600;
-  margin-bottom: 8px;
-  color: #1f2937;
+
+  max-width: calc(100% - 24px);
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.homecourse-author {
-  font-size: 14px;
-  color: #6b7280;
-  margin-bottom: 12px;
-}
+/* Content */
+.homecourse-content {
+  width: 55%;
+  min-width: 0;
 
-.homecourse-meta {
+  padding: 18px;
+
   display: flex;
-  gap: 8px;
-  margin-bottom: 14px;
+  flex-direction: column;
+
+  overflow: hidden;
 }
 
+/* Title */
+.homecourse-title {
+  margin: 0 0 8px;
+
+  color: #1f2937;
+
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+}
+
+/* Author / description */
+.homecourse-author {
+  margin: 0 0 8px;
+
+  color: #6b7280;
+
+  font-size: 13px;
+  line-height: 1.4;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+}
+
+/* Price */
 .homeprice-section {
   display: flex;
   align-items: center;
   gap: 10px;
+
+  margin-top: auto;
+  padding-top: 10px;
 }
 
 .homecurrent-price {
+  color: #111827;
+
   font-size: 20px;
   font-weight: 700;
-  color: #111827;
 }
 
 .homeold-price {
-  font-size: 14px;
   color: #9ca3af;
+
+  font-size: 14px;
+
   text-decoration: line-through;
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+  .homecourse-card {
+    height: 240px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .homecourse-card {
+    height: auto;
+    min-height: 180px;
+  }
+
+  .homeimage-wrapper {
+    width: 40%;
+    min-height: 180px;
+  }
+
+  .homecourse-content {
+    width: 60%;
+    padding: 14px;
+  }
+
+  .homecourse-title {
+    font-size: 16px;
+  }
+
+  .homecourse-author {
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  .homecurrent-price {
+    font-size: 17px;
+  }
+
+  .homeold-price {
+    font-size: 12px;
+  }
+
+  .homeplatform-badge {
+    left: 8px;
+    bottom: 8px;
+
+    padding: 5px 7px;
+
+    font-size: 10px;
+  }
+}
+
+/* Very small mobile */
+@media (max-width: 400px) {
+  .homecourse-card {
+    min-height: 160px;
+  }
+
+  .homeimage-wrapper {
+    min-height: 160px;
+    width: 38%;
+  }
+
+  .homecourse-content {
+    width: 62%;
+    padding: 11px;
+  }
+
+  .homecourse-title {
+    font-size: 14px;
+  }
+
+  .homecourse-author {
+    font-size: 11px;
+  }
+
+  .homecurrent-price {
+    font-size: 16px;
+  }
 }

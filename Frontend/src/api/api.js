@@ -12,6 +12,7 @@ const refreshApi = axios.create({
 
 api.interceptors.response.use(
   (response) => response,
+
   async (error) => {
     const originalRequest = error.config;
 
@@ -23,11 +24,14 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        await refreshApi.post("/api/auth/refresh");
+        // Refresh access token
+        await refreshApi.post("/auth/refresh");
 
+        // Retry original request
         return api(originalRequest);
-      } catch (err) {
+      } catch (refreshError) {
         window.location.replace("/auth/login");
+        return Promise.reject(refreshError);
       }
     }
 

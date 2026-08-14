@@ -13,7 +13,7 @@ const rootReducer = combineReducers({
 const persistConfig = {
   key: "root",
   storage,
-  whitelist: ["auth"], // only persist auth slice
+  whitelist: ["auth"], 
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
