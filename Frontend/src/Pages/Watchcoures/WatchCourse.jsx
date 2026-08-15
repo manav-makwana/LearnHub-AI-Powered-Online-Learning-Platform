@@ -1,55 +1,89 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import api from "../../api/api";
-import { useParams } from "react-router-dom";
-import { useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import "./WatchCourse.css";
 
 export default function WatchCourse() {
-  const [course, setCourse] = useState({});
-  const [loading, setLoading] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState(null);
-  const navigate = useNavigate();
   const { id: course_id } = useParams();
+  const navigate = useNavigate();
 
-  // video controls
+  const [selectedVideo, setSelectedVideo] = useState(null);
+
+  // Video controls
   const videoRef = useRef(null);
   const wrapperRef = useRef(null);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(1);
   const [speed, setSpeed] = useState(1);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [progress, setProgress] = useState(0);
-  const [completedVideos, setCompletedVideos] = useState([]);
 
-  // fetch course info function
-  const fetchcourse = async () => {
-    setLoading(true);
-    try {
+  // FETCH COURSE
+
+  const {
+    data: courseResponse,
+    isLoading: courseLoading,
+    isError: courseError,
+  } = useQuery({
+    queryKey: ["course", course_id],
+    queryFn: async () => {
       const res = await api.get(`/course/getcourse/${course_id}`);
-      setCourse(res.data);
+      return res.data;
+    },
+    enabled: !!course_id,
+    staleTime: 5 * 60 * 1000,
+  });
 
-      // set first video as default
-      const firstVideo = res.data?.courseVideos?.[0]?.videos?.[0];
-      if (firstVideo) {
-        setSelectedVideo(firstVideo);
-      }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const course = courseResponse || {};
 
-  // INITIAL PAGE LOAD
+  // SET FIRST VIDEO
+
   useEffect(() => {
-    fetchcourse();
-    fetchProgress();
-  }, []);
+    const firstVideo = course?.courseVideos?.[0]?.videos?.[0];
 
-  // RESET VIDEO PLAYER WHEN
-  // USER CHANGES VIDEO
+    if (firstVideo && !selectedVideo) {
+      setSelectedVideo(firstVideo);
+    }
+  }, [course, selectedVideo]);
+
+  // FETCH PROGRESS
+
+  const { data: progressData, isLoading: progressLoading } = useQuery({
+    queryKey: ["course-progress", course_id],
+    queryFn: async () => {
+      const res = await api.get(`/progress/${course_id}`);
+      return res.data;
+    },
+    enabled: !!course_id,
+    staleTime: 30 * 1000,
+  });
+
+  const progress = progressData?.percentage || 0;
+  const completedVideos = progressData?.completedVideos || [];
+
+  // COMPLETE VIDEO MUTATION
+
+  const completeVideoMutation = useMutation({
+    mutationFn: async ({ courseId, videoId }) => {
+      const res = await api.post("/progress/complete-video", {
+        courseId,
+        videoId,
+      });
+
+      return res.data;
+    },
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["course-progress", course_id],
+      });
+    },
+  });
+
+  // VIDEO RESET
+
   useEffect(() => {
     if (videoRef.current) {
       setCurrentTime(0);
@@ -59,9 +93,11 @@ export default function WatchCourse() {
     }
   }, [selectedVideo]);
 
-  // VIDEO PLAY / PAUSE LISTENERS
+  // PLAY / PAUSE LISTENERS
+
   useEffect(() => {
     const video = videoRef.current;
+
     if (!video) return;
 
     const onPlay = () => setIsPlaying(true);
@@ -76,9 +112,11 @@ export default function WatchCourse() {
     };
   }, [selectedVideo]);
 
-  // PLAY / PAUSE VIDEO
+  // PLAY / PAUSE
+
   const togglePlay = () => {
     const video = videoRef.current;
+
     if (!video) return;
 
     if (video.paused || video.ended) {
@@ -88,9 +126,11 @@ export default function WatchCourse() {
     }
   };
 
-  // SKIP VIDEO FORWARD/BACKWARD
+  // SKIP
+
   const skip = (sec) => {
     const video = videoRef.current;
+
     if (!video) return;
 
     video.currentTime = Math.max(
@@ -99,27 +139,34 @@ export default function WatchCourse() {
     );
   };
 
-  // CHANGE VOLUME
+  // VOLUME
+
   const changeVolume = (change) => {
     const video = videoRef.current;
+
     if (!video) return;
 
     const newVolume = Math.max(0, Math.min(1, video.volume + change));
+
     video.volume = newVolume;
     setVolume(newVolume);
   };
 
-  // CHANGE PLAYBACK SPEED
+  // SPEED
+
   const changeSpeed = (e) => {
     const video = videoRef.current;
+
     if (!video) return;
 
     const rate = Number(e.target.value);
+
     video.playbackRate = rate;
     setSpeed(rate);
   };
 
-  // FULLSCREEN TOGGLE
+  // FULLSCREEN
+
   const fullscreen = () => {
     if (!wrapperRef.current) return;
 
@@ -130,75 +177,63 @@ export default function WatchCourse() {
     }
   };
 
-  // FORMAT VIDEO TIME
+  // FORMAT TIME
+
   const formatTime = (time) => {
     const mins = Math.floor(time / 60);
     const secs = Math.floor(time % 60);
+
     return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
   };
 
-  // VIDEO METADATA LOADED
+  // VIDEO METADATA
+
   const handleLoadedMetadata = () => {
-    if (videoRef.current) {
-      const video = videoRef.current;
-      setDuration(video.duration);
-      video.volume = volume;
-      video.playbackRate = speed;
-    }
+    if (!videoRef.current) return;
+
+    const video = videoRef.current;
+
+    setDuration(video.duration);
+
+    video.volume = volume;
+    video.playbackRate = speed;
   };
 
-  // SEEK VIDEO TIMELINE
+  // SEEK
+
   const handleSeek = (e) => {
     const time = Number(e.target.value);
+
     videoRef.current.currentTime = time;
+
     setCurrentTime(time);
   };
 
-  if (loading) return <h1 className="loading-text">Loading...</h1>;
+  // COMPLETE VIDEO
 
-  // NAVIGATE TO Q&A PAGE
-  const goQAPage = () => {
-    navigate(`/QAPage/${course_id}`);
-  };
+  const markVideoCompleted = () => {
+    if (!selectedVideo?._id) return;
 
-  // MARK VIDEO AS COMPLETED
-  const markVideoCompleted = async () => {
-    try {
-      if (!selectedVideo?._id || completedVideos.includes(selectedVideo._id)) {
-        return;
-      }
-
-      const res = await api.post("/progress/complete-video", {
-        courseId: course_id,
-        videoId: selectedVideo._id,
-      });
-
-      setCompletedVideos(res.data.completedVideos);
-      setProgress(res.data.percentage);
-    } catch (error) {
-      console.log(error);
+    if (completedVideos.includes(selectedVideo._id)) {
+      return;
     }
+
+    completeVideoMutation.mutate({
+      courseId: course_id,
+      videoId: selectedVideo._id,
+    });
   };
 
-  // FETCH STUDENT PROGRESS
-  const fetchProgress = async () => {
-    try {
-      const res = await api.get(`/progress/${course_id}`);
+  // WATCH PROGRESS
 
-      setProgress(res.data.percentage || 0);
-      setCompletedVideos(res.data.completedVideos || []);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  // TRACK WATCH PROGRESS
   const handleTimeUpdate = () => {
     if (!videoRef.current) return;
 
     const video = videoRef.current;
 
     setCurrentTime(video.currentTime);
+
+    if (!video.duration) return;
 
     const watchedPercentage = (video.currentTime / video.duration) * 100;
 
@@ -207,26 +242,45 @@ export default function WatchCourse() {
     }
   };
 
+  // LOADING / ERROR
+
+  if (courseLoading || progressLoading) {
+    return <h1 className="loading-text">Loading...</h1>;
+  }
+
+  if (courseError) {
+    return <h1>Failed to load course.</h1>;
+  }
+
+  // Q&A
+
+  const goQAPage = () => {
+    navigate(`/QAPage/${course_id}`);
+  };
+
   return (
     <div className="watch-page">
-      {/* Header Actions */}
       <div className="watch-header-actions">
-        <button className={`header-btn `} onClick={goQAPage}>
+        <button className="header-btn" onClick={goQAPage}>
           Q&A
         </button>
       </div>
 
-      {/* Progress Section */}
+      {/* Progress */}
+
       <div className="course-progress-wrapper">
         <div className="course-progress-header">
           <h3>Course Progress</h3>
+
           <span>{Math.round(progress)}%</span>
         </div>
 
         <div className="course-progress-bar">
           <div
             className="course-progress-fill"
-            style={{ width: `${progress}%` }}
+            style={{
+              width: `${progress}%`,
+            }}
           >
             <div className="progress-glow"></div>
           </div>
@@ -237,7 +291,8 @@ export default function WatchCourse() {
         </p>
       </div>
 
-      {/* Left side video player */}
+      {/* Video */}
+
       <div className="video-player-section">
         <h1 className="course-main-title">{course.title}</h1>
 
@@ -246,7 +301,7 @@ export default function WatchCourse() {
             <div className="video-wrapper" ref={wrapperRef}>
               <video
                 ref={videoRef}
-                key={selectedVideo?._id}
+                key={selectedVideo._id}
                 src={`${import.meta.env.VITE_CLOUDFRONT_URL}/${selectedVideo.lectureUrl}`}
                 className="main-video-player"
                 controls={false}
@@ -258,10 +313,13 @@ export default function WatchCourse() {
                 onTimeUpdate={handleTimeUpdate}
                 onLoadedMetadata={handleLoadedMetadata}
               />
-              <div className="video-click-layer" onClick={togglePlay}></div>
+
+              <div className="video-click-layer" onClick={togglePlay} />
+
               <div className="custom-controls">
                 <div className="progress-container">
                   <span>{formatTime(currentTime)}</span>
+
                   <input
                     type="range"
                     min="0"
@@ -270,17 +328,23 @@ export default function WatchCourse() {
                     onChange={handleSeek}
                     className="progress-bar"
                   />
+
                   <span>{formatTime(duration)}</span>
                 </div>
 
                 <div className="controls-row">
                   <button onClick={() => skip(-10)}>⏪ 10s</button>
+
                   <button onClick={togglePlay}>{isPlaying ? "⏸" : "▶"}</button>
+
                   <button onClick={() => skip(10)}>10s ⏩</button>
+
                   <button onClick={() => changeVolume(-0.1)}>🔉</button>
+
                   <span className="volume-text">
                     {Math.round(volume * 100)}%
                   </span>
+
                   <button onClick={() => changeVolume(0.1)}>🔊</button>
 
                   <select value={speed} onChange={changeSpeed}>
@@ -294,6 +358,7 @@ export default function WatchCourse() {
                 </div>
               </div>
             </div>
+
             <h2 className="current-video-title">{selectedVideo.title}</h2>
           </>
         ) : (
@@ -301,7 +366,8 @@ export default function WatchCourse() {
         )}
       </div>
 
-      {/* Right side playlist */}
+      {/* Playlist */}
+
       <div className="playlist-sidebar">
         <h2 className="playlist-title">Course Content</h2>
 
