@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
 import api from "../../api/api";
 import "./UpdateProfileForm.css";
 import { profileSchema } from "../../../../shared/validation/profileSchema";
@@ -8,6 +9,10 @@ import { uploadToS3 } from "../../utils/uploadToS3";
 
 export default function UpdateProfileForm() {
   const { id: userid } = useParams();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  // Form state
   const [profile, setProfile] = useState({
     firstname: "",
     lastname: "",
@@ -19,40 +24,77 @@ export default function UpdateProfileForm() {
     birthDate: "",
     address: "",
   });
-  const [loading, setLoading] = useState(false);
+
   const [oldimage, setOldimage] = useState("");
   const [errors, setErrors] = useState({});
-  const navigate = useNavigate();
 
-  // frtch profile data
-  const fetchprofile = async () => {
-    setLoading(true);
-    try {
+  // 1. GET PROFILE - React Query
+  const {
+    data: profileData,
+    isLoading: isProfileLoading,
+    isError: isProfileError,
+  } = useQuery({
+    queryKey: ["profile", userid],
+
+    queryFn: async () => {
       const res = await api.get(`/userinfo/profile/${userid}`);
-      setProfile({
-        firstname: res.data.fullname?.firstname || "",
-        lastname: res.data.fullname?.lastname || "",
-        middlename: res.data.fullname?.middlename || "",
-        bio: res.data.bio || "",
-        number: res.data.number || "",
-        gender: res.data.gender || "",
-        birthDate: res.data.birthDate ? res.data.birthDate.split("T")[0] : "",
-        address: res.data.address ? res.data.address : "",
-        profileImage: null,
-      });
-      setOldimage(res.data.profileImage);
-      setLoading(false);
-    } catch (error) {
-      console.log(error);
-      setLoading(false);
-    }
-  };
 
+      return res.data;
+    },
+    enabled: !!userid,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // 2. Put API data into form state
   useEffect(() => {
-    fetchprofile();
-  }, [userid]);
+    if (!profileData) return;
 
-  // Handle input change
+    setProfile({
+      firstname: profileData.fullname?.firstname || "",
+      lastname: profileData.fullname?.lastname || "",
+      middlename: profileData.fullname?.middlename || "",
+      bio: profileData.bio || "",
+      number: profileData.number || "",
+      gender: profileData.gender || "",
+      birthDate: profileData.birthDate
+        ? profileData.birthDate.split("T")[0]
+        : "",
+      address: profileData.address || "",
+      profileImage: null,
+    });
+
+    setOldimage(profileData.profileImage || "");
+  }, [profileData]);
+
+  // 3. UPDATE PROFILE - React Query Mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (payload) => {
+      const res = await api.put(`/userinfo/profile/update/${userid}`, payload);
+
+      return res.data;
+    },
+
+    onSuccess: (data) => {
+      // Make cached profile stale
+      queryClient.invalidateQueries({
+        queryKey: ["profile", userid],
+      });
+
+      if (data.success) {
+        alert("Profile updated successfully");
+      }
+
+      navigate("/profile");
+    },
+
+    onError: (error) => {
+      console.log(error);
+
+      alert("Update failed");
+    },
+  });
+
+  // 4. Handle input change
   const handleChange = (e) => {
     const { name, value, files } = e.target;
 
@@ -67,7 +109,7 @@ export default function UpdateProfileForm() {
     }));
   };
 
-  // Update profile
+  // 5. Submit form
   const handleSubmit = async (e) => {
     e.preventDefault();
     const validation = profileSchema.safeParse({
@@ -83,19 +125,21 @@ export default function UpdateProfileForm() {
       });
 
       setErrors(fieldErrors);
-      setLoading(false);
+
       return;
     }
+
     setErrors({});
-    setLoading(true);
 
     try {
-      console.log(profile);
 
-      const imagekey = await uploadToS3(
-        profile.profileImage,
-        `profileImage/${userid}`,
-      );
+      let imagekey = oldimage;
+      if (profile.profileImage) {
+        imagekey = await uploadToS3(
+          profile.profileImage,
+          `profileImage/${userid}`,
+        );
+      }
 
       const payload = {
         ...profile,
@@ -103,34 +147,45 @@ export default function UpdateProfileForm() {
         profileImage: imagekey,
       };
 
-      console.log(payload);
-      
+      console.log("Payload:", payload);
 
-      const res = await api.put(`/userinfo/profile/update/${userid}`, payload);
-      if (res.data.success) {
-        alert("Profile updated successfully");
-      }
-      setLoading(false);
-      navigate(`/profile`);
+      updateProfileMutation.mutate(payload);
+
     } catch (error) {
       console.log(error);
-      setLoading(false);
-      alert("Update failed");
+
+      alert("Image upload failed");
     }
   };
 
-  // handle back button
+  // 6. Back button
   const handleback = () => {
     navigate("/profile");
   };
 
+  // Loading profile
+  if (isProfileLoading) {
+    return <div>Loading Profile...</div>;
+  }
+
+  // Profile error
+  if (isProfileError) {
+    return <div>Failed to load profile.</div>;
+  }
+
+  // Combined loading state
+  const loading = updateProfileMutation.isPending;
+
+  // UI
   return (
     <div className="update-profile-container">
       <h1>Update Profile</h1>
 
       <form onSubmit={handleSubmit} className="update-profile-form">
         <fieldset disabled={loading}>
-          <label htmlFor="firstname">First Name : </label>
+          {/* First Name */}
+          <label htmlFor="firstname">First Name :</label>
+
           <div className="input-group">
             <input
               type="text"
@@ -140,10 +195,13 @@ export default function UpdateProfileForm() {
               value={profile.firstname}
               onChange={handleChange}
             />
+
             {errors.firstname && <p className="error">{errors.firstname}</p>}
           </div>
 
-          <label htmlFor="lastname">Last Name : </label>
+          {/* Last Name */}
+          <label htmlFor="lastname">Last Name :</label>
+
           <div className="input-group">
             <input
               type="text"
@@ -153,10 +211,13 @@ export default function UpdateProfileForm() {
               value={profile.lastname}
               onChange={handleChange}
             />
+
             {errors.lastname && <p className="error">{errors.lastname}</p>}
           </div>
 
-          <label htmlFor="middlename">Middle Name : </label>
+          {/* Middle Name */}
+          <label htmlFor="middlename">Middle Name :</label>
+
           <div className="input-group">
             <input
               type="text"
@@ -166,9 +227,13 @@ export default function UpdateProfileForm() {
               value={profile.middlename}
               onChange={handleChange}
             />
+
             {errors.middlename && <p className="error">{errors.middlename}</p>}
           </div>
+
+          {/* Phone Number */}
           <label htmlFor="number">Phone Number</label>
+
           <div className="input-group">
             <input
               type="number"
@@ -178,9 +243,13 @@ export default function UpdateProfileForm() {
               value={profile.number}
               onChange={handleChange}
             />
+
             {errors.number && <p className="error">{errors.number}</p>}
           </div>
-          <label htmlFor="gender">Gender : </label>
+
+          {/* Gender */}
+          <label htmlFor="gender">Gender :</label>
+
           <div className="input-group">
             <select
               name="gender"
@@ -189,13 +258,20 @@ export default function UpdateProfileForm() {
               onChange={handleChange}
             >
               <option value="">select gender</option>
+
               <option value="male">Male</option>
-              <option value="female">Femlae</option>
+
+              <option value="female">Female</option>
+
               <option value="other">Other</option>
             </select>
+
             {errors.gender && <p className="error">{errors.gender}</p>}
           </div>
-          <label htmlFor="birthDate">Birth Date : </label>
+
+          {/* Birth Date */}
+          <label htmlFor="birthDate">Birth Date :</label>
+
           <div className="input-group">
             <input
               type="date"
@@ -204,15 +280,25 @@ export default function UpdateProfileForm() {
               value={profile.birthDate}
               onChange={handleChange}
             />
+
             {errors.birthDate && <p className="error">{errors.birthDate}</p>}
           </div>
 
+          {/* Current Profile Image */}
           <div className="image-preview-box">
-            <h3>Current Profile Photo : </h3>
-            {oldimage && <img src={`${import.meta.env.VITE_CLOUDFRONT_URL}/${oldimage}`} alt="old user image" />}
+            <h3>Current Profile Photo :</h3>
+
+            {oldimage && (
+              <img
+                src={`${import.meta.env.VITE_CLOUDFRONT_URL}/${oldimage}`}
+                alt="old user image"
+              />
+            )}
           </div>
 
-          <label htmlFor="profileImage">Image : </label>
+          {/* New Profile Image */}
+          <label htmlFor="profileImage">Image :</label>
+
           <input
             type="file"
             name="profileImage"
@@ -221,7 +307,13 @@ export default function UpdateProfileForm() {
             accept=".png,.jpg,.jpeg"
           />
 
-          <label htmlFor="bio">bio : </label>
+          {errors.profileImage && (
+            <p className="error">{errors.profileImage}</p>
+          )}
+
+          {/* Bio */}
+          <label htmlFor="bio">Bio :</label>
+
           <div className="input-group">
             <textarea
               name="bio"
@@ -230,9 +322,13 @@ export default function UpdateProfileForm() {
               value={profile.bio}
               onChange={handleChange}
             />
+
             {errors.bio && <p className="error">{errors.bio}</p>}
           </div>
-          <label htmlFor="address">Address : </label>
+
+          {/* Address */}
+          <label htmlFor="address">Address :</label>
+
           <div className="input-group">
             <textarea
               name="address"
@@ -241,12 +337,17 @@ export default function UpdateProfileForm() {
               value={profile.address}
               onChange={handleChange}
             />
+
             {errors.address && <p className="error">{errors.address}</p>}
           </div>
         </fieldset>
+
+        {/* Back */}
         <button type="button" disabled={loading} onClick={handleback}>
           Back
         </button>
+
+        {/* Submit */}
         <button type="submit" disabled={loading}>
           {loading ? "Profile Updating...." : "Update Profile"}
         </button>

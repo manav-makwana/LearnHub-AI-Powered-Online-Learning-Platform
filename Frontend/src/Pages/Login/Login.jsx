@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import api from "../../api/api.js";
 import "./Login.css";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useNavigate, useLocation, NavLink } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { login } from "../../context/authSlice.js";
@@ -16,73 +17,98 @@ export default function Login() {
     role: "",
     password: "",
   });
-  const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
-  const dispatch = useDispatch();
-  const from = location.state?.from?.pathname || "/";
 
   const [showForgetPassword, setShowForgetPassword] = useState(false);
 
-  const handleforgetpass = () => {
-    setShowForgetPassword((prev) => !prev);
-  };
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dispatch = useDispatch();
 
-  // handle input fileds change
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  const from = location.state?.from?.pathname || "/";
 
-  // handle submit to login
-  let handlesubmit = async (e) => {
-    e.preventDefault();
+  // LOGIN MUTATION
+  const loginMutation = useMutation({
+    mutationFn: async (data) => {
+      const res = await api.post("/auth/login", data);
 
-    const result = loginSchema.safeParse(formData);
+      return res.data;
+    },
 
-    if (!result.success) {
-      let fieldErrors = {};
-      result.error.issues.forEach((err) => {
-        fieldErrors = err.message;
-      });
+    onSuccess: (data) => {
+      toast.success(data.message);
 
-      alert(fieldErrors);
-      return;
-    }
+      // Store user in Redux
+      dispatch(login(data.user));
 
-    setLoading(true);
-
-    try {
-      const res = await api.post("/auth/login", formData);
-      toast.success(res.data.message);
-      dispatch(login(res.data.user));
       setTimeout(() => {
-        navigate(from, { replace: true });
+        navigate(from, {
+          replace: true,
+        });
+
         setFormData({
           email: "",
           role: "",
           password: "",
         });
       }, 1500);
-    } catch (error) {
-      toast.error(error.response?.data?.message || "login Falied! try again");
-      setLoading(false);
-    }
+    },
+
+    onError: (error) => {
+      toast.error(error.response?.data?.message || "Login Failed! Try again");
+    },
+  });
+
+  // INPUT CHANGE
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
+
+  // SUBMIT LOGIN
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const result = loginSchema.safeParse(formData);
+
+    if (!result.success) {
+      result.error.issues.forEach((issue) => {
+        toast.error(issue.message);
+      });
+
+      return;
+    }
+    loginMutation.mutate(formData);
+  };
+
+  // FORGET PASSWORD
+  const handleForgetPass = () => {
+    setShowForgetPassword((prev) => !prev);
+  };
+
+  // LOADING
+  const loading = loginMutation.isPending;
 
   return (
     <div className="login-container">
-      <h2 className="login-title">login to your account</h2>
+      <h2 className="login-title">Login to your account</h2>
+
       <p>
         Don&apos;t have any Account?&nbsp;
         <Link to="/auth/signup">Sign up</Link>
       </p>
-      <form className="login-form" onSubmit={handlesubmit}>
+
+      {/* Login Form */}
+
+      <form className="login-form" onSubmit={handleSubmit}>
         <fieldset disabled={loading}>
+          {/* Email */}
+
           <div className="form-group">
             <label>Email ID : </label>
+
             <input
               type="email"
               name="email"
@@ -92,17 +118,30 @@ export default function Login() {
             />
           </div>
 
+          {/* Role */}
+
           <div className="form-group">
             <label>Role : </label>
-            <select name="role" onChange={handleChange} required>
+
+            <select
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              required
+            >
               <option value="">Select your role</option>
+
               <option value="User">User</option>
+
               <option value="Admin">Admin</option>
             </select>
           </div>
 
+          {/* Password */}
+
           <div className="form-group">
             <label>Password : </label>
+
             <input
               type="password"
               name="password"
@@ -112,20 +151,31 @@ export default function Login() {
             />
           </div>
 
+          {/* Login Button */}
+
           {formData.email !== "" &&
             formData.password !== "" &&
             formData.role !== "" && (
-              <button type="submit" className="login-btn" disabled={loading}>
-                {loading ? "login..." : "Login"}
+              <button
+                type="submit"
+                className="login-btn"
+                disabled={loginMutation.isPending}
+              >
+                {loginMutation.isPending ? "Logging in..." : "Login"}
               </button>
             )}
         </fieldset>
       </form>
-      <button onClick={handleforgetpass}>Forget Password?</button>
+
+      {/* Forget Password */}
+
+      <button onClick={handleForgetPass}>Forget Password?</button>
 
       {showForgetPassword && (
-        <ForgetPassword handleforgetpass={handleforgetpass} />
+        <ForgetPassword handleforgetpass={handleForgetPass} />
       )}
+
+      {/* Toast */}
 
       <ToastContainer
         position="top-right"

@@ -1,12 +1,16 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+
 import api from "../../api/api";
 import "./Signup.css";
+
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+
+import { useNavigate, Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { login } from "../../context/authSlice.js";
+
 import { OtpVerifyBox } from "../../components/index.js";
 import { signupSchema } from "../../../../shared/validation/signupSchema.js";
 
@@ -17,45 +21,24 @@ export default function Signup() {
     email: "",
     password: "",
   });
-  const [loading, setLoading] = useState(false);
+
+  const [openOtp, setOpenOtp] = useState(false);
+  const [otpverified, setOtpVerified] = useState(false);
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [openOtp, setOpenOtp] = useState();
-  const [otpverified, setotpVerified] = useState(false);
 
-  // handle fileds change
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  // SIGNUP MUTATION
+  const signupMutation = useMutation({
+    mutationFn: async (data) => {
+      const res = await api.post("/auth/signup", data);
 
-  // handle submit signup button
-  const handlesubmit = async (e) => {
-    e?.preventDefault();
+      return res.data;
+    },
 
-    const result = signupSchema.safeParse(formData);
-
-    if (!result.success) {
-      let fieldErrors = {};
-      result.error.issues.forEach((err) => {
-        fieldErrors = err.message;
-      });
-
-      alert(fieldErrors);
-      return;
-    }
-
-    setotpVerified(true);
-    setLoading(true);
-
-    try {
-      const res = await api.post("/auth/signup", formData);
-
-      toast.success(res.data.message);
-
-      dispatch(login(res.data.newuser));
+    onSuccess: (data) => {
+      toast.success(data.message);
+      dispatch(login(data.newuser));
 
       setTimeout(() => {
         navigate("/");
@@ -67,54 +50,91 @@ export default function Signup() {
           role: "",
         });
       }, 2000);
-    } catch (error) {
+    },
+
+    onError: (error) => {
       toast.error(error.response?.data?.message || "Signup Failed!");
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+  });
 
-  // handle verify and send otp to user
-  const handleverify = async () => {
-    const result = signupSchema.safeParse(formData);
-
-    if (!result.success) {
-      result.error.issues.forEach((issue) => {
-        alert(issue.message);
-      });
-      return;
-    }
-
-    try {
-      setLoading(true);
-
+  // SEND OTP MUTATION
+  const sendOtpMutation = useMutation({
+    mutationFn: async (email) => {
       const res = await api.post("/verification/send_otp", {
-        email: formData.email,
+        email,
       });
+      return res.data;
+    },
 
-      if (res.data.success) {
+    onSuccess: (data) => {
+      if (data.success) {
         toast.success("OTP sent to your email. It expires in 5 minutes.");
         setOpenOtp(true);
       }
-    } catch (error) {
+    },
+
+    onError: (error) => {
       toast.error(error.response?.data?.message || "Failed to send OTP");
-    } finally {
-      setLoading(false);
-    }
+    },
+  });
+
+  // HANDLE INPUT CHANGE
+
+  const handleChange = (e) => {
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
+
+  // VALIDATE SIGNUP FORM
+  const validateForm = () => {
+    const result = signupSchema.safeParse(formData);
+    if (!result.success) {
+      result.error.issues.forEach((issue) => {
+        toast.error(issue.message);
+      });
+      return false;
+    }
+    return true;
+  };
+
+  // HANDLE SIGNUP
+  const handleSubmit = async (e) => {
+    e?.preventDefault();
+    if (!validateForm()) {
+      return;
+    }
+    signupMutation.mutate(formData);
+  };
+
+  // HANDLE OTP VERIFY BUTTON
+  const handleVerify = () => {
+    if (!validateForm()) {
+      return;
+    }
+    sendOtpMutation.mutate(formData.email);
+  };
+
+  // LOADING STATE
+  const loading = signupMutation.isPending || sendOtpMutation.isPending;
 
   return (
     <>
       <div className="signup-container">
-        <h2 className="signup-title"> Sign up to craete account</h2>
+        <h2 className="signup-title">Sign up to create account</h2>
+
         <p>
           Already have an Account?&nbsp;
           <Link to="/auth/login">Login</Link>
         </p>
-        <form onSubmit={handlesubmit} className="signup-form">
+
+        <form onSubmit={handleSubmit} className="signup-form">
           <fieldset disabled={loading}>
+            {/* Username */}
             <div className="signform-group">
               <label>Username : </label>
+
               <input
                 type="text"
                 name="username"
@@ -124,17 +144,23 @@ export default function Signup() {
               />
             </div>
 
+            {/* Role */}
             <div className="signform-group">
               <label>Role : </label>
-              <select name="role" onChange={handleChange}>
+
+              <select name="role" value={formData.role} onChange={handleChange}>
                 <option value="">Select your role</option>
+
                 <option value="User">User</option>
+
                 <option value="Admin">Admin</option>
               </select>
             </div>
 
+            {/* Email */}
             <div className="signform-group">
               <label>Email : </label>
+
               <input
                 type="email"
                 name="email"
@@ -144,8 +170,10 @@ export default function Signup() {
               />
             </div>
 
+            {/* Password */}
             <div className="signform-group">
               <label>Password : </label>
+
               <input
                 type="password"
                 name="password"
@@ -155,6 +183,7 @@ export default function Signup() {
               />
             </div>
 
+            {/* Verify Button */}
             {!otpverified &&
               formData.email !== "" &&
               formData.username !== "" &&
@@ -163,19 +192,26 @@ export default function Signup() {
                 <button
                   type="button"
                   className="signup-btn"
-                  onClick={handleverify}
+                  onClick={handleVerify}
+                  disabled={sendOtpMutation.isPending}
                 >
-                  {loading ? "verifying..." : "verify"}
+                  {sendOtpMutation.isPending ? "Verifying..." : "Verify"}
                 </button>
               )}
 
+            {/* Signup Button */}
             {otpverified && (
-              <button type="submit" className="signup-btn" disabled={loading}>
-                {loading ? "Signup..." : "Signup"}
+              <button
+                type="submit"
+                className="signup-btn"
+                disabled={signupMutation.isPending}
+              >
+                {signupMutation.isPending ? "Signup..." : "Signup"}
               </button>
             )}
           </fieldset>
         </form>
+
         <ToastContainer
           position="top-right"
           autoClose={3000}
@@ -190,10 +226,14 @@ export default function Signup() {
           bodyClassName="custom-toast-body"
         />
       </div>
+
       <OtpVerifyBox
         open={openOtp}
         onClose={() => setOpenOtp(false)}
-        onSuccess={handlesubmit}
+        onSuccess={() => {
+          setOtpVerified(true);
+          setOpenOtp(false);
+        }}
         email={formData.email}
       />
     </>

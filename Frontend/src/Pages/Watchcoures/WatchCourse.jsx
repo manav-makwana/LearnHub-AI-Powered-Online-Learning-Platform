@@ -7,7 +7,6 @@ import "./WatchCourse.css";
 export default function WatchCourse() {
   const { id: course_id } = useParams();
   const navigate = useNavigate();
-
   const [selectedVideo, setSelectedVideo] = useState(null);
 
   // Video controls
@@ -21,7 +20,6 @@ export default function WatchCourse() {
   const [duration, setDuration] = useState(0);
 
   // FETCH COURSE
-
   const {
     data: courseResponse,
     isLoading: courseLoading,
