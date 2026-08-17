@@ -1,11 +1,16 @@
 import "./EditUserForm.css";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import api from "../../../api/api";
 import { uploadToS3 } from "../../../utils/uploadToS3";
 
 export default function EditUserForm() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [file, setFile] = useState(null);
+
   const [user, setUser] = useState({
     username: "",
     email: "",
@@ -22,37 +27,98 @@ export default function EditUserForm() {
     bio: "",
     role: "",
   });
-  const [loading, setLoading] = useState(false);
-  const [file, setFile] = useState(null);
-  const navigate = useNavigate();
 
-  const { id } = useParams();
+  // GET USER
 
-  const fetchUser = async () => {
-    setLoading(true);
+  const {
+    data: userData,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["user", id],
 
-    try {
+    queryFn: async () => {
       const res = await api.get(`/instructor/user/${id}`);
-      console.log(res.data);
-      
-      setUser({
-        ...res.data,
-        fullname: {
-          firstname: res.data.fullname?.firstname || "",
-          middlename: res.data.fullname?.middlename || "",
-          lastname: res.data.fullname?.lastname || "",
-        },
-      });
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  useEffect(() => {
-    fetchUser();
-  }, []);
+      return res.data;
+    },
+
+    enabled: !!id,
+
+    staleTime: 5 * 60 * 1000,
+
+    // Put API data into form state
+    select: (data) => ({
+      ...data,
+      fullname: {
+        firstname: data.fullname?.firstname || "",
+        middlename: data.fullname?.middlename || "",
+        lastname: data.fullname?.lastname || "",
+      },
+    }),
+  });
+
+  // UPDATE USER
+
+  const updateUserMutation = useMutation({
+    mutationFn: async () => {
+      let profileImage = userData?.profileImage;
+
+      // Upload new image
+      if (file) {
+        profileImage = await uploadToS3(file, `profileImage/${id}`);
+      }
+
+      const payload = {
+        username: user.username,
+        email: user.email,
+
+        fullname: {
+          firstname: user.fullname.firstname,
+          middlename: user.fullname.middlename,
+          lastname: user.fullname.lastname,
+        },
+
+        number: user.number,
+        gender: user.gender,
+        birthDate: user.birthDate,
+        address: user.address,
+        bio: user.bio,
+        role: user.role,
+        profileImage,
+      };
+
+      const res = await api.put(`/admin/edituser/${id}`, payload);
+
+      if (!res.data.success) {
+        throw new Error(res.data.message || "Failed to update user");
+      }
+
+      return res.data;
+    },
+
+    onSuccess: (data) => {
+      // Update/invalidate cached user
+      queryClient.invalidateQueries({
+        queryKey: ["user", id],
+      });
+
+      alert(data.message);
+
+      navigate("/admin/alluser");
+    },
+
+    onError: (error) => {
+      alert(
+        error.response?.data?.message ||
+          error.message ||
+          "Something went wrong",
+      );
+    },
+  });
+
+  // INPUT HANDLERS
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -75,53 +141,31 @@ export default function EditUserForm() {
     }));
   };
 
-  const handleSubmit = async (e) => {
+  // SUBMIT
+
+  const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (loading) return;
-
-    setLoading(true);
-
-    try {
-      let profileImage = user.profileImage;
-
-      // Upload new image to S3
-      if (file) {
-        profileImage = await uploadToS3(file, `profileImage/${user._id}`);
-      }
-
-      const payload = {
-        username: user.username,
-        email: user.email,
-        fullname: {
-          firstname: user.fullname.firstname,
-          middlename: user.fullname.middlename,
-          lastname: user.fullname.lastname,
-        },
-        number: user.number,
-        gender: user.gender,
-        birthDate: user.birthDate,
-        address: user.address,
-        bio: user.bio,
-        role: user.role,
-        profileImage,
-      };
-
-      const res = await api.put(`/admin/edituser/${id}`, payload);
-
-      if (res.data.success) {
-        alert(res.data.message);
-        navigate("/admin/alluser");
-      }
-    } catch (error) {
-      console.error(error);
-      alert(error.response?.data?.message || "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
+    updateUserMutation.mutate();
   };
-  if (loading) {
+
+  // LOADING / ERROR
+
+  if (isLoading) {
     return <div className="edit-user-loading">Loading...</div>;
+  }
+
+  if (isError) {
+    return (
+      <div className="edit-user-loading">
+        {error?.message || "Failed to load user"}
+      </div>
+    );
+  }
+
+  // Initialize form after query data exists
+  if (user.username === "" && userData) {
+    setUser(userData);
   }
 
   return (
@@ -136,8 +180,9 @@ export default function EditUserForm() {
                 src={
                   file
                     ? URL.createObjectURL(file)
-                    : `${import.meta.env.VITE_CLOUDDRONT_URL}/${user.profileImage}` ||
-                      "https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                    : user.profileImage
+                      ? `${import.meta.env.VITE_CLOUDFRONT_URL}/${user.profileImage}`
+                      : "https://cdn-icons-png.flaticon.com/512/149/149071.png"
                 }
                 alt="profile"
               />
@@ -148,7 +193,9 @@ export default function EditUserForm() {
               accept="image/*"
               onChange={(e) => {
                 const selected = e.target.files[0];
+
                 if (!selected) return;
+
                 setFile(selected);
               }}
             />
@@ -252,7 +299,7 @@ export default function EditUserForm() {
                 rows="4"
                 value={user.bio}
                 onChange={handleChange}
-              ></textarea>
+              />
             </div>
 
             <div className="input-group">
@@ -265,8 +312,12 @@ export default function EditUserForm() {
             </div>
           </div>
 
-          <button type="submit" className="submit-btn" disabled={loading}>
-            {loading ? "updating..." : "Update User"}
+          <button
+            type="submit"
+            className="submit-btn"
+            disabled={updateUserMutation.isPending}
+          >
+            {updateUserMutation.isPending ? "Updating..." : "Update User"}
           </button>
         </form>
       </div>

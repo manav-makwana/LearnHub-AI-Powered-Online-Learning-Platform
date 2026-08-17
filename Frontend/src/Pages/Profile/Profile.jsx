@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
@@ -8,9 +8,8 @@ import "./Profile.css";
 export default function Profile() {
   const userData = useSelector((state) => state.auth.userData);
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
-  const userid = userData?._id;
+  const userid = userData?._id; 
 
   // GET PROFILE
   const {

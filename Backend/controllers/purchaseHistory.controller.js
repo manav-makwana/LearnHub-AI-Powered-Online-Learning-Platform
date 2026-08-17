@@ -74,7 +74,7 @@ export const getPurchaseHistory = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    const history = await History.findOne({ user_id: userId }).populate(
+    const history = await PurchaseHistory.findOne({ user_id: userId }).populate(
       "courses.course_id",
     );
 

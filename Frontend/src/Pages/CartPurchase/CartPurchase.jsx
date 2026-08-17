@@ -1,80 +1,91 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
 import api from "../../api/api";
 import "./CartPurchase.css";
-import { useNavigate } from "react-router-dom";
-import { useParams } from "react-router-dom";
 
 export default function CartPurchase() {
   const userData = useSelector((state) => state.auth.userData);
+
   const [otp, setOtp] = useState("");
   const [password, setPassword] = useState("");
   const [otpVerified, setOtpVerified] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const { id: course_id } = useParams();
 
-  const email = userData.email;
-  const userid = userData._id;
   const navigate = useNavigate();
 
-  // send otp function
-  const sendOtp = async () => {
-    try {
-      setLoading(true);
+  const email = userData?.email;
+  const userid = userData?._id;
 
+  // SEND OTP
+  const sendOtpMutation = useMutation({
+    mutationFn: async () => {
       const res = await api.post("/verification/send_otp", {
         email,
       });
 
-      if (res.data.success) {
-        alert("OTP sent to your email. It expires in 5 minutes.");
+      if (!res.data.success) {
+        throw new Error("Failed to send OTP");
       }
-    } catch (error) {
-      console.log(error);
-      alert("Failed to send OTP");
-    } finally {
-      setLoading(false);
-    }
-  };
 
+      return res.data;
+    },
+
+    onSuccess: () => {
+      alert("OTP sent to your email. It expires in 5 minutes.");
+    },
+
+    onError: (error) => {
+      alert(error.response?.data?.message || "Failed to send OTP");
+    },
+  });
+
+  // Send OTP when page opens
   useEffect(() => {
-    sendOtp();
-  }, []);
-
-  // handle verify otp
-  const handleVerifyOtp = async () => {
-    try {
-      setLoading(true);
-      const res = await api.post("/verification/verify_otp", { email, otp });
-      if (res.data.success) {
-        setOtpVerified(true);
-        alert("OTP Verified");
-      }
-    } catch (err) {
-      if (err.response) {
-        alert(err.response.data.message || "Invalid OTP");
-      } else {
-        alert("Server error");
-      }
-    } finally {
-      setLoading(false);
+    if (email) {
+      sendOtpMutation.mutate();
     }
-  };
+  }, [email]);
 
-  // verify password
-  const handleVerifyPassword = async () => {
-    try {
-      setLoading(true);
+  // VERIFY OTP
+  const verifyOtpMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.post("/verification/verify_otp", {
+        email,
+        otp,
+      });
 
-      // Verify Password
+      if (!res.data.success) {
+        throw new Error(res.data.message || "Invalid OTP");
+      }
+
+      return res.data;
+    },
+
+    onSuccess: () => {
+      setOtpVerified(true);
+      alert("OTP Verified");
+    },
+
+    onError: (error) => {
+      alert(error.response?.data?.message || "Invalid OTP");
+    },
+  });
+
+  // PURCHASE
+  const purchaseMutation = useMutation({
+    mutationFn: async () => {
+      // 1. Verify password
       const passwordRes = await api.post("/verification/verify_password", {
         password,
         userid,
       });
 
-      if (!passwordRes.data.success) return;
+      if (!passwordRes.data.success) {
+        throw new Error("Wrong Password");
+      }
 
-      // Purchase Course
+      // 2. Purchase cart
       const purchaseRes = await api.post(
         "/purchaseHistory/purchase/cartPurchase",
         {
@@ -82,22 +93,48 @@ export default function CartPurchase() {
         },
       );
 
-      if (purchaseRes.data.success) {
-        // Remove from cart
-        await api.post(`/verification/sendCoursePurchaseEmailCart/${userid}`);
-        await api.delete(`/cart/removecart/${userid}`);
-        alert("Course purchased successfully.");
-        navigate(`/explore`);
+      if (!purchaseRes.data.success) {
+        throw new Error("Purchase failed");
       }
-    } catch (err) {
-      if (err.response) {
-        alert(err.response.data.message || "Wrong Password");
-      } else {
-        alert("Server error");
-      }
-    } finally {
-      setLoading(false);
+
+      // 3. Send email
+      await api.post(`/verification/sendCoursePurchaseEmailCart/${userid}`);
+
+      // 4. Remove cart
+      await api.delete(`/cart/removecart/${userid}`);
+
+      return purchaseRes.data;
+    },
+
+    onSuccess: () => {
+      alert("Course purchased successfully.");
+      navigate("/explore");
+    },
+
+    onError: (error) => {
+      alert(
+        error.response?.data?.message || error.message || "Purchase failed",
+      );
+    },
+  });
+  
+  // HANDLERS
+  const handleVerifyOtp = () => {
+    if (!otp) {
+      alert("Enter OTP");
+      return;
     }
+
+    verifyOtpMutation.mutate();
+  };
+
+  const handleVerifyPassword = () => {
+    if (!password) {
+      alert("Enter password");
+      return;
+    }
+
+    purchaseMutation.mutate();
   };
 
   const handleKeyDownForOtp = (e) => {
@@ -111,6 +148,11 @@ export default function CartPurchase() {
       handleVerifyPassword();
     }
   };
+
+  const loading =
+    sendOtpMutation.isPending ||
+    verifyOtpMutation.isPending ||
+    purchaseMutation.isPending;
 
   return (
     <div className="verify-container">
@@ -131,8 +173,12 @@ export default function CartPurchase() {
           onKeyDown={handleKeyDownForOtp}
         />
 
-        <button className="button" onClick={handleVerifyOtp} disabled={loading}>
-          {loading ? "Verifying..." : "Verify OTP"}
+        <button
+          className="button"
+          onClick={handleVerifyOtp}
+          disabled={loading || verifyOtpMutation.isPending}
+        >
+          {verifyOtpMutation.isPending ? "Verifying..." : "Verify OTP"}
         </button>
 
         {otpVerified && (
@@ -149,9 +195,11 @@ export default function CartPurchase() {
             <button
               className="button purchase-btn"
               onClick={handleVerifyPassword}
-              disabled={loading}
+              disabled={loading || purchaseMutation.isPending}
             >
-              {loading ? "Processing..." : "Complete Purchase"}
+              {purchaseMutation.isPending
+                ? "Processing..."
+                : "Complete Purchase"}
             </button>
           </div>
         )}

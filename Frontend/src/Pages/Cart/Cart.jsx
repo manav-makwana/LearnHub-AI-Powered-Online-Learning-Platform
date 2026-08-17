@@ -1,56 +1,80 @@
 import "./Cart.css";
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import api from "../../api/api";
 
 export default function Cart() {
-  const [cart, setCart] = useState([]);
-  const [loading, setLoading] = useState(true);
-
   const navigate = useNavigate();
 
-  const fetchCart = async () => {
-    try {
+  // Get cart
+  const {
+    data: cart = [],
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["cart"],
+
+    queryFn: async () => {
       const res = await api.get("/cart");
 
-      if (res.data.success) {
-        setCart(res.data.cart.courses);
+      if (!res.data.success) {
+        throw new Error("Failed to fetch cart");
       }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  useEffect(() => {
-    fetchCart();
-  }, []);
+      return res.data.cart.courses;
+    },
 
-  const removeFromCart = async (courseId) => {
-    try {
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Remove course
+  const removeMutation = useMutation({
+    mutationFn: async (courseId) => {
       const res = await api.delete(`/cart/remove/${courseId}`);
 
-      if (res.data.success) {
-        setCart((prev) => prev.filter((item) => item.course._id !== courseId));
+      if (!res.data.success) {
+        throw new Error("Failed to remove course");
       }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+
+      return res.data;
+    },
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["cart"],
+      });
+    },
+
+    onError: (error) => {
+      console.log(error.response?.data?.message || error.message);
+    },
+  });
 
   const total = cart.reduce(
     (sum, item) => sum + (item.course.Dprice || item.course.Oprice),
     0,
   );
 
-  const proceedTopayment = () => {
+  const discount = cart.reduce(
+    (sum, item) => sum + (item.course.Oprice - item.course.Dprice),
+    0,
+  );
+
+  const proceedToPayment = () => {
     navigate("/cart/purchase");
   };
 
-  if (loading) {
+  if (isLoading) {
     return <h2 className="cart-loading">Loading...</h2>;
+  }
+
+  if (isError) {
+    return (
+      <h2 className="cart-loading">
+        {error?.message || "Something went wrong"}
+      </h2>
+    );
   }
 
   return (
@@ -99,9 +123,10 @@ export default function Cart() {
                 <div className="cart-action">
                   <button
                     className="remove-btn"
-                    onClick={() => removeFromCart(item.course._id)}
+                    onClick={() => removeMutation.mutate(item.course._id)}
+                    disabled={removeMutation.isPending}
                   >
-                    Remove
+                    {removeMutation.isPending ? "Removing..." : "Remove"}
                   </button>
                 </div>
               </div>
@@ -123,14 +148,7 @@ export default function Cart() {
 
             <div className="summary-row">
               <span>Discount</span>
-              <span>
-                ₹
-                {cart.reduce(
-                  (sum, item) =>
-                    sum + (item.course.Oprice - item.course.Dprice),
-                  0,
-                )}
-              </span>
+              <span>₹{discount}</span>
             </div>
 
             <hr />
@@ -158,7 +176,7 @@ export default function Cart() {
               <Link to="/explore">Continue Shopping</Link>
             </div>
 
-            <button className="checkout-btn" onClick={proceedTopayment}>
+            <button className="checkout-btn" onClick={proceedToPayment}>
               Proceed to Checkout
             </button>
           </div>
