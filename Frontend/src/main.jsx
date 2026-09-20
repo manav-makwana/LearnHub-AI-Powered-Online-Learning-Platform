@@ -1,12 +1,17 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { Provider } from "react-redux";
-import { PersistGate } from "redux-persist/integration/react";
-import { store, persistor } from "../src/context/store.js";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+} from "react-router-dom";
+import { Provider, useSelector } from "react-redux";
+import { store } from "./context/store.js";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useLocation } from "react-router-dom";
 
-// pages
 import {
   Home,
   Profile,
@@ -27,6 +32,7 @@ import {
   Cart,
   CartPurchase,
 } from "./Pages/index.js";
+
 import {
   InstructorLayout,
   AddCourseForm,
@@ -35,66 +41,90 @@ import {
   AdminLayout,
 } from "./components/index.js";
 
+import AuthInitializer from "./AuthInitializer.jsx";
+
 const queryClient = new QueryClient();
+
+function ProtectedRoute() {
+  const { status, isAuthenticated } = useSelector((state) => state.auth);
+
+  const location = useLocation();
+
+  if (status === "checking") {
+    return <div>Loading...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <Navigate
+        to="/auth/login"
+        replace
+        state={{
+          from: location,
+        }}
+      />
+    );
+  }
+
+  return <Outlet />;
+}
 
 createRoot(document.getElementById("root")).render(
   <Provider store={store}>
-    <PersistGate loading={null} persistor={persistor}>
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AuthInitializer>
           <Routes>
             <Route path="/" element={<App />}>
-              {/* homepage */}
+              {/* Public */}
               <Route index element={<Home />} />
-              {/* explore page */}
-              <Route path="explore" element={<Explore />} />
-              {/* show course page */}
-              <Route path="showpage/:id" element={<CoursePage />} />
-              {/* wishlist page */}
-              <Route path="wishlist" element={<Wishlist />} />
-              {/* profile page */}
-              <Route path="profile" element={<Profile />} />
-              {/* update profile form page */}
-              <Route path="updateprofile/:id" element={<UpdateProfileForm />} />
-              {/* instructor pages */}
-              <Route path="instructor" element={<InstructorLayout />}>
-                {/* instructor dashbaord page */}
-                <Route path="dashboard" element={<Dashboard />} />
-                {/* Earing Dashboard page */}
-                <Route path="earingdashboard" element={<EaringDashboard />} />
-                {/* add course form page */}
-                <Route path="addcourse" element={<AddCourseForm />} />
-                {/* edit course form page */}
-                <Route path="editcourse/:id" element={<EditCourseForm />} />
-              </Route>
-              {/* auth pages */}
+
               <Route path="auth" element={<AuthLayout />}>
-                {/* signup page */}
                 <Route path="signup" element={<Signup />} />
-                {/* login page */}
                 <Route path="login" element={<Login />} />
               </Route>
-              {/* verify buy page */}
-              <Route path="verifybuy/:id" element={<VerifyOtpThenPassword />} />
-              {/* watch page */}
-              <Route path="watchcourse/:id" element={<WatchCourse />} />
-              {/* Q&A page */}
-              <Route path="QAPage/:id" element={<QAPage />} />
-              {/* history page */}
-              <Route path="history" element={<History />} />
-              {/* cart page */}
-              <Route path="cart" element={<Cart />} />
-              {/* cart purchase page */}
-              <Route path="cart/purchase" element={<CartPurchase />} />
-              {/* admin pages */}
-              <Route path="admin" element={<AdminLayout />}>
-                <Route path="alluser" element={<AllUser />} />
-                <Route path="edituserform/:id" element={<EditUserForm />} />
+
+              {/* Protected */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="explore" element={<Explore />} />
+                <Route path="showpage/:id" element={<CoursePage />} />
+                <Route path="wishlist" element={<Wishlist />} />
+                <Route path="profile" element={<Profile />} />
+                <Route
+                  path="updateprofile/:id"
+                  element={<UpdateProfileForm />}
+                />
+
+                <Route path="instructor" element={<InstructorLayout />}>
+                  <Route path="dashboard" element={<Dashboard />} />
+                  <Route path="earingdashboard" element={<EaringDashboard />} />
+                  <Route path="addcourse" element={<AddCourseForm />} />
+                  <Route path="editcourse/:id" element={<EditCourseForm />} />
+                </Route>
+
+                <Route
+                  path="verifybuy/:id"
+                  element={<VerifyOtpThenPassword />}
+                />
+
+                <Route path="watchcourse/:id" element={<WatchCourse />} />
+
+                <Route path="QAPage/:id" element={<QAPage />} />
+
+                <Route path="history" element={<History />} />
+                <Route path="cart" element={<Cart />} />
+
+                <Route path="cart/purchase" element={<CartPurchase />} />
+
+                <Route path="admin" element={<AdminLayout />}>
+                  <Route path="alluser" element={<AllUser />} />
+                  <Route path="edituserform/:id" element={<EditUserForm />} />
+                </Route>
               </Route>
             </Route>
           </Routes>
-        </BrowserRouter>
-      </QueryClientProvider>
-    </PersistGate>
+        </AuthInitializer>
+      </BrowserRouter>
+    </QueryClientProvider>
   </Provider>,
 );

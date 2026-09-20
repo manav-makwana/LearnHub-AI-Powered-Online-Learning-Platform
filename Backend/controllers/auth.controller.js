@@ -69,7 +69,7 @@ export const login = async (req, res) => {
 
     res.cookie("accessToken", accessToken, {
       httpOnly: true,
-    });
+    }); 
 
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
@@ -93,6 +93,40 @@ export const logout = (req, res) => {
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: error.message });
+  }
+};
+
+export const isAuthenticated = async (req, res, next) => {
+  try {
+    const token = req.cookies?.accessToken;
+    console.log(token);
+
+    if (!token) {
+      return res.status(401).json({
+        message: "Not authenticated",
+      });
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    const user = await User.findById(decoded.id);
+    console.log(user);
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Not authenticated",
+      });
+    }
+
+    req.user = user;
+
+    next();
+  } catch (error) {
+    console.log(error);
+
+    return res.status(401).json({
+      message: "Invalid or expired token",
+    });
   }
 };
 

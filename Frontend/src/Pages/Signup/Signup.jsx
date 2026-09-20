@@ -8,8 +8,6 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 import { useNavigate, Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { login } from "../../context/authSlice.js";
 
 import { OtpVerifyBox } from "../../components/index.js";
 import { signupSchema } from "../../../../shared/validation/signupSchema.js";
@@ -25,7 +23,6 @@ export default function Signup() {
   const [openOtp, setOpenOtp] = useState(false);
   const [otpverified, setOtpVerified] = useState(false);
 
-  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   // SIGNUP MUTATION
@@ -38,10 +35,12 @@ export default function Signup() {
 
     onSuccess: (data) => {
       toast.success(data.message);
-      dispatch(login(data.newuser));
 
       setTimeout(() => {
-        navigate("/");
+        navigate("/auth/login", {
+          replace: true,
+          state: { email: formData.email },
+        });
 
         setFormData({
           username: "",

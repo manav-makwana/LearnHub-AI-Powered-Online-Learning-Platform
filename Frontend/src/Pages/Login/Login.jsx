@@ -5,9 +5,9 @@ import "./Login.css";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { login } from "../../context/authSlice.js";
+import { setAuth } from "../../context/authSlice.js";
+import { Link } from "react-router-dom";
 import { ForgetPassword } from "../../components/index.js";
 import { loginSchema } from "../../../../shared/validation/loginSchema.js";
 
@@ -35,10 +35,15 @@ export default function Login() {
     },
 
     onSuccess: (data) => {
-      toast.success(data.message);
+      dispatch(
+        setAuth({
+          userData: data.user,
+          isAuthenticated: true,
+          status: "authenticated",
+        }),
+      );
 
-      // Store user in Redux
-      dispatch(login(data.user));
+      toast.success(data.message);
 
       setTimeout(() => {
         navigate(from, {

@@ -65,3 +65,27 @@
   text-align: center;
 }
 
+.loading-container {
+  grid-column: 1 / -1;
+  width: 100%;
+  text-align: center;
+  margin-top: 100px;
+}
+
+.loading-container h1 {
+  font-size: 28px;
+  color: #374151;
+}
+
+.no-courses {
+  grid-column: 1 / -1;
+  width: 100%;
+  text-align: center;
+  margin-top: 100px;
+}
+
+.no-courses h1 {
+  font-size: 28px;
+  color: #374151;
+}
+

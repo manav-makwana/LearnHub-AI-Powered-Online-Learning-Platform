@@ -6,8 +6,8 @@ import "./Explore.css";
 
 export default function Explore() {
   const [courses, setCourse] = useState([]);
-  const [loading, setLoading] = useState(true); 
-  const [loadingMore, setLoadingMore] = useState(false); 
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const navigate = useNavigate();
   const [searchparams, setSearchParams] = useSearchParams();
   const search = searchparams.get("search");
@@ -128,20 +128,28 @@ export default function Explore() {
           <option value="price_desc">Price ↓</option>
         </select>
       </div>
-
       <div className="courses-grid">
-        {courses.map((course) => (
-          <div
-            key={course._id}
-            className="course-wrapper"
-            onClick={() => handleshowpage(course._id)}
-          >
-            <CourseCard course={course} />
+        {loading ? (
+          <div className="loading-container">
+            <h1>Loading...</h1>
           </div>
-        ))}
+        ) : courses.length === 0 ? (
+          <div className="no-courses">
+            <h1>No Courses Found</h1>
+          </div>
+        ) : (
+          courses.map((course) => (
+            <div
+              key={course._id}
+              className="course-wrapper"
+              onClick={() => handleshowpage(course._id)}
+            >
+              <CourseCard course={course} />
+            </div>
+          ))
+        )}
       </div>
 
-      {loading && <h1>Loading...</h1>}
       {loadingMore && <h2 className="loadingmore">Loading more...</h2>}
     </div>
   );
