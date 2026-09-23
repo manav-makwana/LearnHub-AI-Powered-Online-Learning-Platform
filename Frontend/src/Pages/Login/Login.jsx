@@ -35,6 +35,8 @@ export default function Login() {
     },
 
     onSuccess: (data) => {
+      console.log(data);
+
       dispatch(
         setAuth({
           userData: data.user,

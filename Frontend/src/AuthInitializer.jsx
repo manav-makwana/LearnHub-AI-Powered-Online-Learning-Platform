@@ -10,7 +10,8 @@ export default function AuthInitializer({ children }) {
     const checkAuth = async () => {
       try {
         const response = await api.get("/auth/isAuthenticated");
-
+        console.log(response.data);
+        
         dispatch(
           setAuth({
             userData: response.data.user,

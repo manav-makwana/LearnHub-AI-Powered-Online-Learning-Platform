@@ -1,13 +1,11 @@
 import User from "../Models/user.js";
-import Course from "../Models/course.js";
+import Course from "../Models/course.js"; 
 import Cart from "../Models/cart.js";
 import Wishlist from "../Models/wishlist.js";
 import { deleteS3Object } from "../util/deleteS3Object.js";
 import { deleteFolder } from "../util/deleteFolder.js";
 
 export const alluser = async (req, res) => {
-  console.log(req.query);
-
   try {
     const { search, page = 1, limit = 15 } = req.query;
 
@@ -22,7 +20,6 @@ export const alluser = async (req, res) => {
       ];
     }
 
-    const skip = (parseInt(page) - 1) * parseInt(limit);
     const alluser = await User.find(filter)
       .skip((page - 1) * limit)
       .sort({ createdAt: -1 })

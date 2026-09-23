@@ -16,6 +16,11 @@ export default function Header() {
     (state) => state.auth,
   );
 
+  console.log(userData);
+  console.log(isAuthenticated,status);
+  
+  
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const location = useLocation();

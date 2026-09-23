@@ -2,6 +2,7 @@ import User from "../Models/user.js";
 import bcrypt from "bcrypt";
 import { generateAccessToken, generateRefreshToken } from "../util/token.js";
 import jwt from "jsonwebtoken";
+import { emailQueue } from "../config/email.queue.js";
 
 export const signup = async (req, res) => {
   try {
@@ -36,7 +37,22 @@ export const signup = async (req, res) => {
       secure: false,
     });
 
-    res.status(201).json({
+    await emailQueue.add(
+      "welcome-email",
+      {
+        email: newUser.email,
+        name: newUser.username,
+      },
+      {
+        attempts: 3,
+        backoff: {
+          type: "exponential",
+          delay: 5000,
+        },
+      },
+    );
+
+    return res.status(201).json({
       message: "Signup successful",
       newuser: newUser,
     });
@@ -69,7 +85,7 @@ export const login = async (req, res) => {
 
     res.cookie("accessToken", accessToken, {
       httpOnly: true,
-    }); 
+    });
 
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
@@ -118,9 +134,9 @@ export const isAuthenticated = async (req, res, next) => {
       });
     }
 
-    req.user = user;
-
-    next();
+    return res.status(200).json({
+      user: user,
+    });
   } catch (error) {
     console.log(error);
 
