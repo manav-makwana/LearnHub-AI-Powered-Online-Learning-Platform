@@ -97,12 +97,6 @@ export default function CartPurchase() {
         throw new Error("Purchase failed");
       }
 
-      // 3. Send email
-      await api.post(`/verification/sendCoursePurchaseEmailCart/${userid}`);
-
-      // 4. Remove cart
-      await api.delete(`/cart/removecart/${userid}`);
-
       return purchaseRes.data;
     },
 
@@ -117,7 +111,7 @@ export default function CartPurchase() {
       );
     },
   });
-  
+
   // HANDLERS
   const handleVerifyOtp = () => {
     if (!otp) {

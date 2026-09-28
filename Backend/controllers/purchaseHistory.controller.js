@@ -3,6 +3,7 @@ import User from "../Models/user.js";
 import Course from "../Models/course.js";
 import Cart from "../Models/cart.js";
 import CourseEnrollment from "../Models/CourseEnrollment.js";
+import { emailQueue } from "../config/email.queue.js";
 
 export const buycourse = async (req, res) => {
   try {
@@ -53,6 +54,21 @@ export const buycourse = async (req, res) => {
       {
         upsert: true,
         new: true,
+      },
+    );
+
+    await emailQueue.add(
+      "single-course-purchase-email",
+      {
+        userId: userid,
+        courseId: course_id,
+      },
+      {
+        attempts: 3,
+        backoff: {
+          type: "exponential",
+          delay: 5000,
+        },
       },
     );
 
@@ -137,11 +153,10 @@ export const cartPurchase = async (req, res) => {
         message: "Cart is empty",
       });
     }
- 
-    const courseIds = cart.courses.map((item) => item.course);
-    console.log(courseIds);
 
-    // Add purchased courses to user
+    const courseIds = cart.courses.map((item) => item.course);
+
+    // Add purchased courses
     await User.findByIdAndUpdate(userid, {
       $addToSet: {
         ownCourses: { $each: courseIds },
@@ -172,7 +187,7 @@ export const cartPurchase = async (req, res) => {
     // Course enrollments
     for (const course_id of courseIds) {
       await CourseEnrollment.findOneAndUpdate(
-        { course_id:course_id },
+        { course_id },
         {
           $addToSet: {
             users_id: userid,
@@ -185,22 +200,33 @@ export const cartPurchase = async (req, res) => {
       );
     }
 
-    // Clear cart
-    await Cart.findOneAndUpdate(
-      { user_id: userid },
+    // Queue email BEFORE deleting cart
+    await emailQueue.add(
+      "coursecart-purchase-email",
       {
-        $set: {
-          courses: [],
+        userId: userid,
+        courseIds,
+      },
+      {
+        attempts: 3,
+        backoff: {
+          type: "exponential",
+          delay: 5000,
         },
       },
     );
+
+    // Remove cart
+    await Cart.findOneAndDelete({
+      user: userid,
+    });
 
     return res.status(200).json({
       success: true,
       message: "All courses purchased successfully",
     });
   } catch (error) {
-    console.log(error);
+    console.error(error);
 
     return res.status(500).json({
       success: false,

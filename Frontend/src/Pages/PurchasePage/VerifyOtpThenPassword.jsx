@@ -108,10 +108,6 @@ export default function VerifyOtpThenPassword() {
         throw new Error(purchaseRes.data.message || "Course purchase failed");
       }
 
-      await api.post(
-        `/verification/sendCoursePurchaseEmail/${userid}/${course_id}`,
-      );
-
       return purchaseRes.data;
     },
 

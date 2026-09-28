@@ -66,7 +66,11 @@ const History = () => {
 
                 <td>
                   <img
-                    src={item.course_id.image}
+                    src={
+                      item.course_id.image
+                        ? `https://d135a7isassvsr.cloudfront.net/${item.course_id.image}`
+                        : null
+                    }
                     alt={item.course_id.title}
                     className="course-image"
                   />
