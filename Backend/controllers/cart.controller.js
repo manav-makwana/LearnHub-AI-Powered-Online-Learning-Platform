@@ -131,7 +131,6 @@ export const getCart = async (req, res) => {
   try {
     const cart = await Cart.findOne({ user: req.user.id }).populate({
       path: "courses.course",
-      select: "title image created_by Dprice Oprice",
     });
 
     return res.status(200).json({

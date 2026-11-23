@@ -1,8 +1,9 @@
 import Course from "../Models/course.js";
 import User from "../Models/user.js";
-import CourseEnrollment from "../Models/CourseEnrollment.js";
+import CoursePurchase from "../Models/coursePurchase.js";
 import { deleteS3Object } from "../util/deleteS3Object.js";
 import { deleteFolder } from "../util/deleteFolder.js";
+import CourseEnrollment from "../Models/CourseEnrollment.js";
 
 export const addcourse = async (req, res) => {
   console.log(req.body);
@@ -37,7 +38,7 @@ export const addcourse = async (req, res) => {
       mainContent,
       language,
       previewVideo,
-      owner: req.user.id,
+      owner: req.user._id,
       courseVideos: courseVideos.map((section) => ({
         sectionTitle: section.sectionTitle,
         sectionOrder: section.sectionOrder,
@@ -56,7 +57,12 @@ export const addcourse = async (req, res) => {
       },
     });
 
-    res.status(201).json({
+    await CourseEnrollment.create({
+      user_id: req.user._id,
+      course_id: newCourse._id,
+    });
+
+    await res.status(201).json({
       success: true,
       message: "Course created successfully",
       course: newCourse,
@@ -245,31 +251,60 @@ export const courseAllDetail = async (req, res) => {
       });
     }
 
-    // Get all courses
+    // 1. Fetch instructor courses
     const courses = await Course.find({
       _id: { $in: courseList },
     });
 
-    // Get enrollments with populated course details
-    const enrollments = await CourseEnrollment.find({
-      course_id: { $in: courseList },
-    }).populate("course_id");
+    // 2. Fetch purchases and populate only successful payments
+    const purchases = await CoursePurchase.find({
+      course_id: { $in: courses.map((course) => course._id) },
+    })
+      .populate({
+        path: "payment_id",
+        match: { status: "paid" },
+      })
+      .select("course_id user_id payment_id");
 
-    // Map enrollments by course id
-    const enrollmentMap = new Map(
-      enrollments.map((item) => [item.course_id._id.toString(), item]),
-    );
+    // 3. Group buyers and their paid prices by course
+    const buyersMap = new Map();
 
-    const purchasecourseinfo = courses.map((course) => {
-      const enrollment = enrollmentMap.get(course._id.toString());
+    purchases.forEach((purchase) => {
+      // Skip purchases without a successful payment
+      if (!purchase.payment_id) return;
 
-      if (enrollment) {
-        return enrollment;
+      const courseId = purchase.course_id.toString();
+
+      if (!buyersMap.has(courseId)) {
+        buyersMap.set(courseId, {
+          users_id: [],
+          totalProfit: 0,
+        });
       }
+
+      // Find this course inside the Payment.courses array
+      const paymentCourse = purchase.payment_id.courses.find(
+        (item) => item.course_id.toString() === courseId,
+      );
+
+      if (!paymentCourse) return;
+
+      const courseData = buyersMap.get(courseId);
+
+      courseData.users_id.push(purchase.user_id);
+
+      // Add actual amount paid for this course
+      courseData.totalProfit += paymentCourse.price;
+    });
+
+    // 4. Prepare final course information
+    const purchasecourseinfo = courses.map((course) => {
+      const buyerData = buyersMap.get(course._id.toString());
 
       return {
         course_id: course,
-        users_id: [],
+        users_id: buyerData?.users_id || [],
+        totalProfit: buyerData?.totalProfit || 0,
       };
     });
 

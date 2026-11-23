@@ -180,7 +180,7 @@ export default function AddCourseForm() {
             order: video.order,
           });
         }
-
+ -
         updatedSections.push({
           sectionTitle: section.sectionTitle,
           sectionOrder: section.sectionOrder,

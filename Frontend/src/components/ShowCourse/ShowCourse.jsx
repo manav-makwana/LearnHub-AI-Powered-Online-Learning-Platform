@@ -7,6 +7,8 @@ import { useSelector } from "react-redux";
 import PasswordVerifyBox from "../PasswordVerify/PasswordVerifyBox";
 import { useDispatch } from "react-redux";
 import { setUserData } from "../../context/authSlice";
+import { loadRazorpay } from "../../utils/loadRazorpay";
+import axios from "axios";
 
 export default function CourseShow({ course }) {
   const [avgrating, setAvgrating] = useState(0);
@@ -89,13 +91,10 @@ export default function CourseShow({ course }) {
   const alreadypurchase = async () => {
     setLoading(true);
     try {
-      const res = await api.post("/purchaseHistory/purchase/status", {
-        userid,
+      const res = await api.post("/payment/course-purchase-status", {
         course_id,
       });
-      if (res.data.purchased) {
-        setPurchased(true);
-      }
+      setPurchased(res.data?.purchase);
       setLoading(false);
     } catch (error) {
       console.log(error);
@@ -155,9 +154,58 @@ export default function CourseShow({ course }) {
     navigate(`/instructor/editcourse/${course._id}`);
   };
 
-  // handle buy
-  const handlebuy = () => {
-    navigate(`/verifybuy/${course._id}`);
+  //  handle buy
+  const handlePayment = async (courseIds, purchaseType) => {
+    try {
+      const loaded = await loadRazorpay();
+
+      if (!loaded) {
+        throw new Error("Razorpay SDK failed to load");
+      }
+
+      const { data } = await axios.post(
+        "http://localhost:8080/api/payment/create-order",
+        {
+          courseIds,
+          purchaseType,
+        },
+        { withCredentials: true },
+      );
+
+      const order = data.order;
+
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: "LearnHub",
+        description: "Course Purchase",
+        order_id: order.id,
+
+        handler: async (response) => {
+          const result = await axios.post(
+            "http://localhost:8080/api/payment/verify-payment",
+            response,
+            { withCredentials: true },
+          );
+
+          if (result.data.success) {
+            alert(result.data.message);
+          }
+        },
+      };
+
+      const razorpay = new window.Razorpay(options);
+
+      razorpay.on("payment.failed", function (response) {
+        alert(response.error.description);
+      });
+
+      razorpay.open();
+    } catch (error) {
+      console.error(error.message);
+      alert("Payment failed");
+    }
   };
 
   // handle course
@@ -350,7 +398,10 @@ export default function CourseShow({ course }) {
                 Watch now
               </button>
             ) : (
-              <button className="buy-btn" onClick={handlebuy}>
+              <button
+                className="buy-btn"
+                onClick={() => handlePayment([course._id], "buy_now")}
+              >
                 Buy now
               </button>
             )}
@@ -375,7 +426,7 @@ export default function CourseShow({ course }) {
               </button>
             )}
 
-            {!purchased && (
+            {!purchased && userData.role !== "Admin" && (
               <>
                 {InCart ? (
                   <button

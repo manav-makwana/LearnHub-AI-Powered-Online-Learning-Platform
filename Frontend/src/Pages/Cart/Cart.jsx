@@ -2,10 +2,11 @@ import "./Cart.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import api from "../../api/api";
+import { loadRazorpay } from "../../utils/loadRazorpay";
+import axios from "axios";
 
 export default function Cart() {
   const navigate = useNavigate();
-
   // Get cart
   const {
     data: cart = [],
@@ -61,8 +62,59 @@ export default function Cart() {
     0,
   );
 
-  const proceedToPayment = () => {
-    navigate("/cart/purchase");
+  //  handle buy
+  const handlePayment = async (courseIds, purchaseType) => {
+    try {
+      const loaded = await loadRazorpay();
+
+      if (!loaded) {
+        throw new Error("Razorpay SDK failed to load");
+      }
+
+      const { data } = await axios.post(
+        "http://localhost:8080/api/payment/create-order",
+        {
+          courseIds,
+          purchaseType,
+        },
+        { withCredentials: true },
+      );
+
+      const order = data.order;
+
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: "LearnHub",
+        description: "Course Purchase",
+        order_id: order.id,
+
+        handler: async (response) => {
+          const result = await axios.post(
+            "http://localhost:8080/api/payment/verify-payment",
+            response,
+            { withCredentials: true },
+          );
+
+          if (result.data.success) {
+            alert(result.data.message);
+            navigate(0);
+          }
+        },
+      };
+
+      const razorpay = new window.Razorpay(options);
+
+      razorpay.on("payment.failed", function (response) {
+        alert(response.error.description);
+      });
+
+      razorpay.open();
+    } catch (error) {
+      console.error(error);
+      alert("Payment failed");
+    }
   };
 
   if (isLoading) {
@@ -176,7 +228,14 @@ export default function Cart() {
               <Link to="/explore">Continue Shopping</Link>
             </div>
 
-            <button className="checkout-btn" onClick={proceedToPayment}>
+            <button
+              className="checkout-btn"
+              onClick={() => {
+                const courseIds = cart.map((item) => item.course._id);
+
+                handlePayment(courseIds, "cart");
+              }}
+            >
               Proceed to Checkout
             </button>
           </div>

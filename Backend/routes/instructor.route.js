@@ -45,4 +45,4 @@ router.get("/user/:id", verifytoken, WrapAsync(instructorinfo));
 router.post("/courseinfo", verifytoken, WrapAsync(courseAllDetail));
 
 export default router;
- 
+  

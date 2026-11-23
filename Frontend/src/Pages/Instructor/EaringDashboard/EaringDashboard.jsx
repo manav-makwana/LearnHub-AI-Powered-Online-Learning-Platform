@@ -40,9 +40,7 @@ export default function EaringDashboard() {
 
   const totalprofit = () => {
     return coursesInfo.reduce(
-      (total, course) =>
-        total +
-        (course?.users_id?.length || 0) * (course?.course_id?.Dprice || 0),
+      (total, course) => total + (course.totalProfit || 0),
       0,
     );
   };
@@ -132,11 +130,7 @@ export default function EaringDashboard() {
             <div className="earningdash-profit-box">
               <h3>Net Profit :</h3>
 
-              <p>
-                ₹
-                {(course?.users_id?.length || 0) *
-                  (course?.course_id?.Dprice || 0)}
-              </p>
+              <p>₹{course?.totalProfit || 0}</p>
 
               <div className="earningdash-buyers">
                 Buyers: {course?.users_id?.length || 0}

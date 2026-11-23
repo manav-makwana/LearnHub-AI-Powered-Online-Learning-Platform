@@ -22,11 +22,19 @@
   color: #111827;
 }
 
+.wishlist-empty  {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
 /* ===========================
    Back Button
 =========================== */
 
-.wishlistback-btn {
+.wishlistback-btn,
+.wishlist-explore-btn {
   padding: 10px 20px;
   border: 2px solid #2563eb;
   border-radius: 10px;
@@ -37,7 +45,8 @@
   transition: 0.25s ease;
 }
 
-.wishlistback-btn:hover {
+.wishlistback-btn:hover,
+.wishlist-explore-btn:hover {
   background: #2563eb;
   color: #fff;
 }

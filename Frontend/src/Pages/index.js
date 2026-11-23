@@ -10,9 +10,6 @@ import Login from "./Login/Login";
 import Profile from "./Profile/Profile";
 import UpdateProfileForm from "./UpdateProfileForm/UpdateProfileForm";
 
-// buy course page
-import VerifyOtpThenPassword from "./PurchasePage/VerifyOtpThenPassword";
-
 // watch course page
 import WatchCourse from "./Watchcoures/WatchCourse";
 
@@ -34,8 +31,6 @@ import History from "./History/History";
 // cart page
 import Cart from "./Cart/Cart";
 
-import CartPurchase from "./CartPurchase/CartPurchase";
-
 import NotFound from "./NotFound/NotFound";
 
 export {
@@ -46,7 +41,6 @@ export {
   Signup,
   Login,
   Profile,
-  VerifyOtpThenPassword,
   WatchCourse,
   UpdateProfileForm,
   Wishlist,
@@ -56,6 +50,5 @@ export {
   EditUserForm,
   History,
   Cart,
-  CartPurchase,
-  NotFound
+  NotFound,
 };

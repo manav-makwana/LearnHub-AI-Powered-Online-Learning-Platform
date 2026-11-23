@@ -20,7 +20,6 @@ import {
   Dashboard,
   Signup,
   Login,
-  VerifyOtpThenPassword,
   WatchCourse,
   UpdateProfileForm,
   Wishlist,
@@ -30,7 +29,6 @@ import {
   EditUserForm,
   History,
   Cart,
-  CartPurchase,
   NotFound,
 } from "./Pages/index.js";
 
@@ -103,19 +101,12 @@ createRoot(document.getElementById("root")).render(
                   <Route path="editcourse/:id" element={<EditCourseForm />} />
                 </Route>
 
-                <Route
-                  path="verifybuy/:id"
-                  element={<VerifyOtpThenPassword />}
-                />
-
                 <Route path="watchcourse/:id" element={<WatchCourse />} />
 
                 <Route path="QAPage/:id" element={<QAPage />} />
 
                 <Route path="history" element={<History />} />
                 <Route path="cart" element={<Cart />} />
-
-                <Route path="cart/purchase" element={<CartPurchase />} />
 
                 <Route path="admin" element={<AdminLayout />}>
                   <Route path="alluser" element={<AllUser />} />

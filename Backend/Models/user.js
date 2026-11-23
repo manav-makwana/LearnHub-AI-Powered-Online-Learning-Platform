@@ -17,12 +17,6 @@ const userSchema = mongoose.Schema(
       required: true,
     },
     courses: [
-      { 
-        type: Schema.Types.ObjectId,
-        ref: "Course",
-      },
-    ],
-    ownCourses: [
       {
         type: Schema.Types.ObjectId,
         ref: "Course",
