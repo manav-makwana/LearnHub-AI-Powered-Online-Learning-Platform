@@ -36,6 +36,8 @@ import Cart from "./Cart/Cart";
 
 import CartPurchase from "./CartPurchase/CartPurchase";
 
+import NotFound from "./NotFound/NotFound";
+
 export {
   Home,
   Explore,
@@ -54,5 +56,6 @@ export {
   EditUserForm,
   History,
   Cart,
-  CartPurchase
+  CartPurchase,
+  NotFound
 };

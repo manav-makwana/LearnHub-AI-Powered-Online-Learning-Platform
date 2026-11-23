@@ -31,6 +31,7 @@ import {
   History,
   Cart,
   CartPurchase,
+  NotFound,
 } from "./Pages/index.js";
 
 import {
@@ -121,6 +122,7 @@ createRoot(document.getElementById("root")).render(
                   <Route path="edituserform/:id" element={<EditUserForm />} />
                 </Route>
               </Route>
+              <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
         </AuthInitializer>
