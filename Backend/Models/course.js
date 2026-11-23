@@ -1,6 +1,5 @@
   import mongoose, { Schema } from "mongoose";
   import Review from "./review.js";
-  import { GivePublicId, DeletePublicId } from "../util/CloudnaryDelete.js";
 
   const videoSchema = new Schema({
     title: {

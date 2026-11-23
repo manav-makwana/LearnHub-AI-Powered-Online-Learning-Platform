@@ -6,7 +6,7 @@ import {
   signup,
   logout,
   refresh,
-  isAuthenticated
+  isAuthenticated,
 } from "../controllers/auth.controller.js";
 import validateSchema from "../Middleware/validateSchema.js";
 import { loginSchema } from "../../shared/validation/loginSchema.js";

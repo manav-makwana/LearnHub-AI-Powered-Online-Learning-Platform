@@ -2,64 +2,28 @@ import User from "../Models/user.js";
 import bcrypt from "bcrypt";
 import { generateAccessToken, generateRefreshToken } from "../util/token.js";
 import jwt from "jsonwebtoken";
-import { emailQueue } from "../config/email.queue.js";
+import {signupUser} from "../services/auth.service.js"
 
 export const signup = async (req, res) => {
-  try {
-    const { username, email, password, role } = req.body;
+  const { username, email, password, role } = req.body;
 
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: "User already exists" });
-    }
+  const { user, accessToken, refreshToken } = await signupUser({
+    username,
+    email,
+    password,
+    role,
+  });
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+  res.cookie("accessToken", accessToken, {
+    httpOnly: true,
+    secure: false,
+  });
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: false,
+  });
 
-    const newUser = new User({
-      username,
-      email,
-      password: hashedPassword,
-      role,
-    });
-
-    await newUser.save();
-
-    const accessToken = generateAccessToken(newUser);
-    const refreshToken = generateRefreshToken(newUser);
-
-    res.cookie("accessToken", accessToken, {
-      httpOnly: true,
-      secure: false,
-    });
-
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: false,
-    });
-
-    await emailQueue.add(
-      "welcome-email",
-      {
-        email: newUser.email,
-        name: newUser.username,
-      },
-      {
-        attempts: 3,
-        backoff: {
-          type: "exponential",
-          delay: 5000,
-        },
-      },
-    );
-
-    return res.status(201).json({
-      message: "Signup successful",
-      newuser: newUser,
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: error.message });
-  }
+  return res.status(201).json({ message: "Signup successful", user });
 };
 
 export const login = async (req, res) => {
