@@ -1,141 +1,181 @@
-import User from "../Models/user.js";
-import bcrypt from "bcrypt";
-import { generateAccessToken, generateRefreshToken } from "../util/token.js";
-import jwt from "jsonwebtoken";
-import {signupUser} from "../services/auth.service.js"
+import {
+  signupUser,
+  loginUser,
+  generateNewToken,
+  isAuth,
+} from "../services/auth.service.js";
 
+// SIGNUP
 export const signup = async (req, res) => {
-  const { username, email, password, role } = req.body;
+  try {
+    const { username, email, password, role } = req.body;
 
-  const { user, accessToken, refreshToken } = await signupUser({
-    username,
-    email,
-    password,
-    role,
-  });
+    const result = await signupUser({
+      username,
+      email,
+      password,
+      role,
+    });
 
-  res.cookie("accessToken", accessToken, {
-    httpOnly: true,
-    secure: false,
-  });
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: false,
-  });
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: false,
+        message: result.message,
+      });
+    }
 
-  return res.status(201).json({ message: "Signup successful", user });
+    res.cookie("accessToken", result.accessToken, {
+      httpOnly: true,
+      secure: false,
+    });
+
+    res.cookie("refreshToken", result.refreshToken, {
+      httpOnly: true,
+      secure: false,
+    });
+
+    return res.status(result.statusCode).json({
+      success: true,
+      message: result.message,
+      user: result.user,
+    });
+  } catch (error) {
+    console.error("Signup Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+    });
+  }
 };
 
+// LOGIN
 export const login = async (req, res) => {
   try {
     const { email, password, role } = req.body;
 
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(400).json({ message: "Email Not Found" });
-    }
-
-    if (role !== user.role) {
-      return res.status(400).json({ message: "role is Not Match" });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(400).json({ message: "Invalid Password" });
-    }
-
-    const accessToken = generateAccessToken(user);
-    const refreshToken = generateRefreshToken(user);
-
-    res.cookie("accessToken", accessToken, {
-      httpOnly: true,
+    const result = await loginUser({
+      email,
+      password,
+      role,
     });
 
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-    });
-
-    res.json({
-      message: "Login successful",
-      user: user,
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: error.message });
-  }
-};
-
-export const logout = (req, res) => {
-  try {
-    res.clearCookie("accessToken");
-    res.clearCookie("refreshToken");
-    return res.status(200).json({ message: "Logged out successfully" });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: error.message });
-  }
-};
-
-export const isAuthenticated = async (req, res, next) => {
-  try {
-    const token = req.cookies?.accessToken;
-    console.log(token);
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Not authenticated",
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: false,
+        message: result.message,
       });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    res.cookie("accessToken", result.accessToken, {
+      httpOnly: true,
+      secure: false,
+    });
 
-    const user = await User.findById(decoded.id);
-    console.log(user);
+    res.cookie("refreshToken", result.refreshToken, {
+      httpOnly: true,
+      secure: false,
+    });
 
-    if (!user) {
-      return res.status(401).json({
-        message: "Not authenticated",
+    return res.status(result.statusCode).json({
+      success: true,
+      message: result.message,
+      user: result.user,
+    });
+  } catch (error) {
+    console.error("Login Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+    });
+  }
+};
+
+// LOGOUT
+export const logout = (req, res) => {
+  try {
+    res.clearCookie("accessToken", {
+      httpOnly: true,
+      secure: false,
+    });
+
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      secure: false,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged out successfully.",
+    });
+  } catch (error) {
+    console.error("Logout Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+    });
+  }
+};
+
+// CHECK AUTHENTICATION
+export const isAuthenticated = async (req, res) => {
+  try {
+    const token = req.cookies?.accessToken;
+
+    const result = await isAuth(token);
+
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: false,
+        message: result.message,
       });
     }
 
     return res.status(200).json({
-      user: user,
+      success: true,
+      user: result.user,
     });
   } catch (error) {
-    console.log(error);
+    console.error("Authentication Error:", error);
 
     return res.status(401).json({
-      message: "Invalid or expired token",
+      success: false,
+      message: "Invalid or expired access token.",
     });
   }
 };
 
-export const refresh = (req, res) => {
+// REFRESH TOKEN
+export const refresh = async (req, res) => {
   try {
-    const refreshToken = req.cookies.refreshToken;
+    const refreshToken = req.cookies?.refreshToken;
 
-    if (!refreshToken) {
-      return res.status(401).json({ message: "No refresh token" });
+    const result = await generateNewToken(refreshToken);
+
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: false,
+        message: result.message,
+      });
     }
-    const decoded = jwt.verify(refreshToken, process.env.JWT_SECRET);
 
-    const newAccessToken = jwt.sign(
-      { id: decoded.id },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "15m",
-      },
-    );
-
-    res.cookie("accessToken", newAccessToken, {
+    res.cookie("accessToken", result.accessToken, {
       httpOnly: true,
-      maxAge: 15 * 60 * 1000,
+      secure: false,
     });
 
-    return res.status(200).json({ message: "Access token refreshed" });
+    return res.status(200).json({
+      success: true,
+      message: "Access token refreshed.",
+    });
   } catch (error) {
-    return res
-      .status(403)
-      .json({ message: "Invalid or expired refresh token" });
+    console.error("Refresh Token Error:", error);
+
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired refresh token.",
+    });
   }
 };

@@ -1,28 +1,34 @@
-import { PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { s3 } from "../config/awsS3.js";
+import { generateUploadUrl as generateUploadUrlService } from "../services/s3.service.js";
 
 export const generateUploadUrl = async (req, res) => {
   try {
     const { fileName, fileType, folder } = req.body;
 
-    const key = `${folder}/${Date.now()}-${fileName}`;
-
-    const command = new PutObjectCommand({
-      Bucket: process.env.AWS_BUCKET_NAME,
-      Key: key,
-      ContentType: fileType,
+    const result = await generateUploadUrlService({
+      fileName,
+      fileType,
+      folder,
     });
 
-    const uploadUrl = await getSignedUrl(s3, command, {
-      expiresIn: 300, // 5 minutes
-    });
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: false,
+        message: result.message,
+      });
+    }
 
-    res.json({
-      uploadUrl,
-      key,
+    return res.status(result.statusCode).json({
+      success: true,
+      message: result.message,
+      uploadUrl: result.uploadUrl,
+      key: result.key,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Generate Upload URL Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+    });
   }
 };

@@ -271,9 +271,15 @@ export default function CourseShow({ course }) {
     setLoading(true);
     try {
       const res = await api.post(`/cart/add/${course_id}`);
+
+      console.log(res.data);
+      
       if (res.data.success) {
+        console.log("in");
+        
         alert(res.data.message);
         setInCart(true);
+        
       }
     } catch (error) {
       console.log(error);

@@ -1,59 +1,19 @@
-import Course from "../Models/course.js";
-import User from "../Models/user.js";
-import Wishlist from "../Models/wishlist.js";
+import {
+  addToWishlist,
+  removeFromWishlist,
+  getWishlistStatus as getWishlistStatusService,
+  getWishlist as getWishlistService,
+} from "../services/wishlist.service.js";
 
 export const addtowishlist = async (req, res) => {
   try {
     const { id: courseId, userId } = req.params;
 
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "user not found.",
-      });
-    }
+    const result = await addToWishlist(courseId, userId);
 
-    const course = await Course.findById(courseId);
-
-    if (!course) {
-      return res.status(404).json({
-        success: false,
-        message: "Course not found.",
-      });
-    }
-
-    let wishlist = await Wishlist.findOne({ user: userId });
-
-    if (!wishlist) {
-      wishlist = await Wishlist.create({
-        user: userId,
-        courses: [],
-      });
-    }
-
-    const exists = wishlist.courses.some(
-      (item) => item.course.toString() === courseId,
-    );
-
-    if (exists) {
-      return res.status(400).json({
-        success: false,
-        message: "Course already in wishlist.",
-      });
-    }
-
-    wishlist.courses.push(courseId);
-
-    await wishlist.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Course added to wishlist.",
-      wishlist,
-    });
+    return res.status(result.statusCode).json(result);
   } catch (error) {
-    console.error(error);
+    console.error("Add wishlist error:", error);
 
     return res.status(500).json({
       success: false,
@@ -66,48 +26,11 @@ export const removefromwishlist = async (req, res) => {
   try {
     const { id: courseId, userId } = req.params;
 
+    const result = await removeFromWishlist(courseId, userId);
 
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "user not found.",
-      });
-    }
-
-    const course = await Course.findById(courseId);
-
-    if (!course) {
-      return res.status(404).json({
-        success: false,
-        message: "Course not found.",
-      });
-    }
-
-    let wishlist = await Wishlist.findOne({ user: userId });
-
-
-    if (!wishlist) {
-      return res.status(404).json({
-        success: false,
-        message: "wishlist not found.",
-      });
-    }
-
-    wishlist.courses = wishlist?.courses?.filter(
-      (item) => item?.toString() !== courseId,
-    );
-
-    await wishlist.save();
-
-
-    return res.status(200).json({
-      success: true,
-      message: "Course removed from wishlist.",
-      wishlist,
-    });
+    return res.status(result.statusCode).json(result);
   } catch (error) {
-    console.error(error);
+    console.error("Remove wishlist error:", error);
 
     return res.status(500).json({
       success: false,
@@ -121,25 +44,11 @@ export const getWishlistStatus = async (req, res) => {
     const { courseId } = req.params;
     const userId = req.user.id;
 
-    const wishlist = await Wishlist.findOne({ user: userId });
+    const result = await getWishlistStatusService(courseId, userId);
 
-    if (!wishlist) {
-      return res.status(200).json({
-        success: true,
-        inwishlist: false,
-      });
-    }
-
-    const inwishlist = wishlist?.courses?.some(
-      (item) => item?.toString() === courseId,
-    );
-
-    return res.status(200).json({
-      success: true,
-      inwishlist,
-    });
+    return res.status(result.statusCode).json(result);
   } catch (error) {
-    console.error(error);
+    console.error("Wishlist status error:", error);
 
     return res.status(500).json({
       success: false,
@@ -150,16 +59,13 @@ export const getWishlistStatus = async (req, res) => {
 
 export const getWishlist = async (req, res) => {
   try {
-    const wishlist = await Wishlist.findOne({ user: req.user.id }).populate({
-      path: "courses",
-    });
+    const userId = req.user.id;
 
-    return res.status(200).json({
-      success: true,
-      wishlist: wishlist || { courses: [] },
-    });
+    const result = await getWishlistService(userId);
+
+    return res.status(result.statusCode).json(result);
   } catch (error) {
-    console.log(error);
+    console.error("Get wishlist error:", error);
 
     return res.status(500).json({
       success: false,
