@@ -32,22 +32,42 @@ export const createCourse = async (course, userId) => {
     })),
   });
 
-  await User.findByIdAndUpdate(req.user.id, {
+  await User.findByIdAndUpdate(userId, {
     $push: {
       courses: newCourse._id,
     },
   });
 
   await CourseEnrollment.create({
-    user_id: req.user._id,
+    user_id: userId,
     course_id: newCourse._id,
   });
 
+  const res = await fetch(
+    `http://127.0.0.1:8000/courses/${newCourse._id}/index`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    },
+  );
+
+  const data = await res.json();
+
+  if (!res.ok || !data.success) {
+    return {
+      success: data.success,
+      message: data.message,
+      statusCode: data.status_code,
+    };
+  }
+
   return {
-    success: true,
-    message: "Course created successfully",
+    success: data.success,
+    message: data.message,
     course: newCourse,
-    statusCode: 201,
+    statusCode: data.status_code,
   };
 };
 

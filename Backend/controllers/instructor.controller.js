@@ -9,9 +9,23 @@ import {
 
 export const addcourse = async (req, res) => {
   try {
+    console.log("request is coming");
+
+    console.log(req.body);
+
     const course = req.body;
     const userId = req.user._id;
     const result = await createCourse(course, userId);
+
+    console.log(result);
+
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        message: result.message,
+        success: result.success,
+      });
+    }
+
     return res.status(result.statusCode).json({
       message: result.message,
       success: result.success,
