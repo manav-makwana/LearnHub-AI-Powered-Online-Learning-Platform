@@ -7,7 +7,7 @@ export const courseSchema = z
     description: z
       .string()
       .trim()
-      .min(20, "Description must be at least 20 characters"),
+      .min(15, "Description must be at least 15 characters"),
 
     created_by: z.string().trim().min(3, "Instructor name is required"),
 

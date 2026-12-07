@@ -20,6 +20,7 @@ import AdminLayout from "./AdminLayout/AdminLayout";
 import AdminSideBar from "./AdminSideBar/AdminSideBar";
 import AdminHeader from "./AdminHeader/AdminHeader";
 import CourseContent from "./CourseContent/CourseContent";
+import Chatbot from "./chatbot/Chatbot";
 
 export {
   Header,
@@ -43,5 +44,6 @@ export {
   AdminLayout,
   AdminSideBar,
   AdminHeader,
-  CourseContent
+  CourseContent,
+  Chatbot,
 };

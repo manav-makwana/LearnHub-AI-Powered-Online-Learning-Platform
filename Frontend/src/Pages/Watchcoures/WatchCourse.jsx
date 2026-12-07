@@ -3,6 +3,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import api from "../../api/api";
 import { useParams, useNavigate } from "react-router-dom";
 import "./WatchCourse.css";
+import { Chatbot } from "../../components/index";
+import { v4 as uuidv4 } from "uuid";
 
 export default function WatchCourse() {
   const { id: course_id } = useParams();
@@ -18,6 +20,7 @@ export default function WatchCourse() {
   const [speed, setSpeed] = useState(1);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [showChat, setShowChat] = useState(false);
 
   // FETCH COURSE
   const {
@@ -256,9 +259,28 @@ export default function WatchCourse() {
     navigate(`/QAPage/${course_id}`);
   };
 
+  const openChat = async () => {
+    // Exit fullscreen so the sidebar can become visible
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    }
+
+    setShowChat(true);
+  };
+
+  const closeChat = () => {
+    setShowChat(false);
+  };
+
   return (
     <div className="watch-page">
       <div className="watch-header-actions">
+        <button
+          className="header-btn"
+          onClick={() => setShowChat((prev) => !prev)}
+        >
+          {showChat ? "Close ASK WITH AI" : " ASK WITH AI"}
+        </button>
         <button className="header-btn" onClick={goQAPage}>
           Q&A
         </button>
@@ -353,6 +375,9 @@ export default function WatchCourse() {
                   </select>
 
                   <button onClick={fullscreen}>⛶</button>
+                  <button className="ask-ai-btn" onClick={openChat}>
+                    ✦ Ask with AI
+                  </button>
                 </div>
               </div>
             </div>
@@ -366,39 +391,50 @@ export default function WatchCourse() {
 
       {/* Playlist */}
 
-      <div className="playlist-sidebar">
-        <h2 className="playlist-title">Course Content</h2>
+      {showChat ? (
+        <div className="watch-chat-panel">
+          <Chatbot
+            course_id={course_id}
+            conversation_id={uuidv4()}
+            onClose={() => setShowChat(false)}
+            video_id={selectedVideo._id}
+          />
+        </div>
+      ) : (
+        <div className="playlist-sidebar">
+          <h2 className="playlist-title">Course Content</h2>
 
-        {course?.courseVideos?.map((section, sIndex) => (
-          <div className="playlist-section" key={sIndex}>
-            <h3 className="section-title">
-              Section {sIndex + 1}: {section.sectionTitle}
-            </h3>
+          {course?.courseVideos?.map((section, sIndex) => (
+            <div className="playlist-section" key={sIndex}>
+              <h3 className="section-title">
+                Section {sIndex + 1}: {section.sectionTitle}
+              </h3>
 
-            {section?.videos?.map((video, vIndex) => (
-              <div
-                key={vIndex}
-                className={`playlist-video-card ${
-                  selectedVideo?.lectureUrl === video.lectureUrl
-                    ? "active-video"
-                    : ""
-                } ${
-                  completedVideos.includes(video._id) ? "completed-video" : ""
-                }`}
-                onClick={() => setSelectedVideo(video)}
-              >
-                <span>
-                  {completedVideos.includes(video._id)
-                    ? "✓"
-                    : `Lecture ${vIndex + 1}`}
-                </span>
+              {section?.videos?.map((video, vIndex) => (
+                <div
+                  key={vIndex}
+                  className={`playlist-video-card ${
+                    selectedVideo?.lectureUrl === video.lectureUrl
+                      ? "active-video"
+                      : ""
+                  } ${
+                    completedVideos.includes(video._id) ? "completed-video" : ""
+                  }`}
+                  onClick={() => setSelectedVideo(video)}
+                >
+                  <span>
+                    {completedVideos.includes(video._id)
+                      ? "✓"
+                      : `Lecture ${vIndex + 1}`}
+                  </span>
 
-                <p>{video.title}</p>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+                  <p>{video.title}</p>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

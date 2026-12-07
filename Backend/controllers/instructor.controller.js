@@ -9,35 +9,25 @@ import {
 
 export const addcourse = async (req, res) => {
   try {
-    console.log("request is coming");
-
-    console.log(req.body);
-
     const course = req.body;
     const userId = req.user._id;
+
     const result = await createCourse(course, userId);
 
     console.log(result);
 
-    if (!result.success) {
-      return res.status(result.statusCode).json({
-        message: result.message,
-        success: result.success,
-      });
-    }
-
-    return res.status(result.statusCode).json({
-      message: result.message,
+    return res.status(result.statusCode || 201).json({
       success: result.success,
+      message: result.message,
       course: result.course,
+      embeddingStatus: result.embeddingStatus,
     });
   } catch (error) {
-    console.error("server side create course error", error);
+    console.error("Server side create course error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: "Error creating course",
-      error: error.message,
+      message: error.message || "Error creating course.",
     });
   }
 };

@@ -6,11 +6,14 @@ import { deleteFolder } from "../util/deleteFolder.js";
 import CourseEnrollment from "../Models/CourseEnrollment.js";
 
 export const createCourse = async (course, userId) => {
+  // Create course.
   const newCourse = await Course.create({
     _id: course?._id,
     title: course?.title,
     description: course?.description,
+
     created_by: course?.created_by,
+
     Oprice: course?.Oprice,
     Dprice: course?.Dprice,
     image: course?.image,
@@ -19,11 +22,14 @@ export const createCourse = async (course, userId) => {
     mainContent: course?.mainContent,
     language: course?.language,
     previewVideo: course?.previewVideo,
+
     owner: userId,
-    courseVideos: course?.courseVideos.map((section) => ({
+
+    courseVideos: course.courseVideos.map((section) => ({
       sectionTitle: section.sectionTitle,
       sectionOrder: section.sectionOrder,
-      videos: section.videos.map((video) => ({
+
+      videos: (section.videos || []).map((video) => ({
         title: video.title,
         lectureUrl: video.lectureUrl,
         duration: video.duration || 0,
@@ -32,42 +38,66 @@ export const createCourse = async (course, userId) => {
     })),
   });
 
+  // Update instructor's course list.
   await User.findByIdAndUpdate(userId, {
-    $push: {
+    $addToSet: {
       courses: newCourse._id,
     },
   });
 
-  await CourseEnrollment.create({
-    user_id: userId,
-    course_id: newCourse._id,
-  });
-
-  const res = await fetch(
-    `http://127.0.0.1:8000/courses/${newCourse._id}/index`,
+  // Create course enrollment.
+  await CourseEnrollment.updateOne(
     {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+      user_id: userId,
+      course_id: newCourse._id,
+    },
+    {
+      $setOnInsert: {
+        user_id: userId,
+        course_id: newCourse._id,
       },
+    },
+    {
+      upsert: true,
     },
   );
 
-  const data = await res.json();
+  // Start AI embedding independently.
+  let embeddingStatus = "pending";
 
-  if (!res.ok || !data.success) {
-    return {
-      success: data.success,
-      message: data.message,
-      statusCode: data.status_code,
-    };
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:8000/course/${newCourse._id}/index`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+
+    const data = await response.json();
+
+    if (response.ok && data.success) {
+      embeddingStatus = "started";
+    } else {
+      console.error("Course embedding request failed:", data);
+      embeddingStatus = "failed";
+    }
+  } catch (error) {
+    console.error("Embedding service unavailable:", error.message);
+
+    // Course creation remains successful.
+    embeddingStatus = "failed";
   }
 
   return {
-    success: data.success,
-    message: data.message,
+    success: true,
+    message: "Course created successfully.",
     course: newCourse,
-    statusCode: data.status_code,
+    embeddingStatus,
+    statusCode: 201,
   };
 };
 

@@ -1,4 +1,5 @@
-db_client = {}
+from fastapi import Request
 
-def get_db():
-    return db_client["db"]
+
+def get_db(request: Request):
+    return request.app.state.db

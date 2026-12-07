@@ -6,7 +6,7 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
-    MONGO_URI: str
+    MONGO_URL: str
     DB_NAME: str
 
 settings = Settings()

@@ -1,29 +1,62 @@
 from bson import ObjectId
-from fastapi import BackgroundTasks
-from src.course.model import CourseModel
 from pymongo.asynchronous.database import AsyncDatabase
-from src.course.functions.embed_videos import embed_course_videos
 from src.course.dtos import Request_data_chatbot
 from src.graphs.video_chatbot_graph import chatbot
 from langchain_core.messages import HumanMessage
+from tasks import embed_course_task
+from fastapi.responses import JSONResponse
+from bson import ObjectId
 
 
-async def indexcourse(course_id: str, db: AsyncDatabase, bg_task: BackgroundTasks):
+async def indexcourse(course_id: str, db: AsyncDatabase):
     if not ObjectId.is_valid(course_id):
-        return {"status_code": 400, "message": "Invalid course ID", "success": False}
+        return JSONResponse(
+            status_code=400,
+            content={
+                "success": False,
+                "message": "Invalid course ID",
+            },
+        )
+
+    print(course_id)
 
     course = await db["courses"].find_one({"_id": ObjectId(course_id)})
 
+    print(course)
+
     if not course:
-        return {"status_code": 404, "message": "Course not found", "success": False}
+        return JSONResponse(
+            status_code=404,
+            content={
+                "success": False,
+                "message": "Course not found",
+            },
+        )
 
-    course_data = CourseModel.model_validate(course)
+    try:
 
-    course_data_list = course_data.model_dump(by_alias=True)
+        # Send job to Celery
+        task = embed_course_task.delay(course_id)
 
-    bg_task.add_task(embed_course_videos, course_data_list)
+        return JSONResponse(
+            status_code=202,
+            content={
+                "success": True,
+                "message": "Course embedding queued successfully",
+                "task_id": task.id,
+                "embeddingStatus": "pending",
+            },
+        )
 
-    return {"status_code": 202, "message": "Course embedding started", "success": True}
+    except Exception as error:
+
+        return JSONResponse(
+            status_code=500,
+            content={
+                "success": False,
+                "message": "Failed to queue embedding job" + f"{error}",
+            },
+        )
 
 
 async def videoquestion(body: Request_data_chatbot):
