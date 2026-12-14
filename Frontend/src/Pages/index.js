@@ -13,6 +13,14 @@ import UpdateProfileForm from "./UpdateProfileForm/UpdateProfileForm";
 // watch course page
 import WatchCourse from "./Watchcoures/WatchCourse";
 
+// course video summary page
+
+import Summary from "./Watchcoures/Summary";
+
+// course video note page
+
+import Notes from "./Watchcoures/Notes";
+
 // wishlist page
 import Wishlist from "./wishlist/Wishlist";
 
@@ -51,4 +59,6 @@ export {
   History,
   Cart,
   NotFound,
+  Summary,
+  Notes,
 };

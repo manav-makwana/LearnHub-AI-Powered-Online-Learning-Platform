@@ -33,7 +33,7 @@ async def process_course_embedding(course_id: str):
         course_data_list = course_data.model_dump(by_alias=True)
 
         # Generate embeddings
-        await embed_course_videos(course_data_list)
+        await embed_course_videos(course_data_list,db)
 
         return {
             "success": True,

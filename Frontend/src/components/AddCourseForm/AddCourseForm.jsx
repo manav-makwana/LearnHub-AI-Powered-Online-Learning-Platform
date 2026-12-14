@@ -406,7 +406,7 @@ export default function AddCourseForm() {
           uploadedVideos.push({
             title: video.title,
             lectureUrl: lectureKey,
-            duration,
+            duration, 
             order: video.order,
           });
         }

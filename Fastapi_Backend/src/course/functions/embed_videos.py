@@ -1,4 +1,5 @@
 from faster_whisper import WhisperModel
+from fastapi import HTTPException
 from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -7,13 +8,18 @@ import chromadb
 import requests
 import tempfile
 import os
+from pymongo.asynchronous.database import AsyncDatabase
 
 model = WhisperModel("base", device="cpu", compute_type="int8")
 
 
-def get_transcript(lecture_url: str):
+async def get_transcript(
+    lecture_url: str, course_id: str, video_id: str, db: AsyncDatabase
+):
 
     video_path = None
+
+    transcripts_collection = db["transcripts"]
 
     try:
         with requests.get(lecture_url, stream=True, timeout=60) as response:
@@ -43,6 +49,19 @@ def get_transcript(lecture_url: str):
         full_transcript = " ".join(transcript)
 
         print("Video transcription completed...")
+
+        transcript_dict = {
+            "course_id": course_id,
+            "video_id": video_id,
+            "transcript": full_transcript,
+        }
+
+        result = await transcripts_collection.insert_one(transcript_dict)
+
+        if not result.inserted_id:
+            raise HTTPException(status_code=500, detail="Failed to store transcript")
+
+        print("successfully store transcript in db....")
 
         return full_transcript
 
@@ -102,7 +121,7 @@ def load_documents_vectordb(documents: list):
     print("Video embeddings completed!")
 
 
-async def embed_course_videos(course_data: dict):
+async def embed_course_videos(course_data: dict, db: AsyncDatabase):
     try:
 
         print("start background task")
@@ -126,7 +145,7 @@ async def embed_course_videos(course_data: dict):
                 # 1. Extract transcript from video
 
                 print("start video transciption...")
-                transcipt = get_transcript(lecture_url)
+                transcipt = await get_transcript(lecture_url, course_id, video_id, db)
 
                 # 2. Split transcript into chunks
 

@@ -30,6 +30,8 @@ import {
   History,
   Cart,
   NotFound,
+  Summary,
+  Notes,
 } from "./Pages/index.js";
 
 import {
@@ -102,6 +104,16 @@ createRoot(document.getElementById("root")).render(
                 </Route>
 
                 <Route path="watchcourse/:id" element={<WatchCourse />} />
+
+                <Route
+                  path="video/:course_id/:video_id/summary"
+                  element={<Summary />}
+                />
+
+                <Route
+                  path="video/:course_id/:video_id/note"
+                  element={<Notes />}
+                />
 
                 <Route path="QAPage/:id" element={<QAPage />} />
 
