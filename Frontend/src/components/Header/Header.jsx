@@ -63,6 +63,16 @@ export default function Header() {
             Explore
           </NavLink>
 
+          {/* top course */}
+          <NavLink
+            to="/topcourses"
+            className={({ isActive }) =>
+              isActive ? "nav-link active-link" : "nav-link"
+            }
+          >
+            Top course
+          </NavLink>
+
           {/* Instructor Dashboard */}
           <NavLink
             to="/instructor/dashboard"

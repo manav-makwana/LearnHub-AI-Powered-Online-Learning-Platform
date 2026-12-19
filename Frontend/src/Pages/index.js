@@ -41,6 +41,12 @@ import Cart from "./Cart/Cart";
 
 import NotFound from "./NotFound/NotFound";
 
+// No Internet Page
+import NoInternetPage from "./NoInternetPage/NoInternetPage";
+
+// topcourse page
+import Topcourse from "./Topcourse/Topcourse";
+
 export {
   Home,
   Explore,
@@ -61,4 +67,6 @@ export {
   NotFound,
   Summary,
   Notes,
+  NoInternetPage,
+  Topcourse,
 };

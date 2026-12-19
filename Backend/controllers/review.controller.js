@@ -43,8 +43,9 @@ export const addreview = async (req, res) => {
 export const deletereview = async (req, res) => {
   try {
     const { reviewid, id } = req.params;
+    const userId = req.user._id;
 
-    const result = await deleteReview(reviewid, id);
+    const result = await deleteReview(reviewid, id, userId);
 
     if (!result.success) {
       return res.status(result.statusCode).json({

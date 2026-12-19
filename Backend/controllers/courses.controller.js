@@ -3,6 +3,8 @@ import {
   getCourse,
   getOneCourse,
   getPage,
+  recommendedCourses,
+  popularcourses,
 } from "../services/course.service.js";
 
 export const allcourse = async (req, res) => {
@@ -98,6 +100,41 @@ export const getcourse = async (req, res) => {
     return res.status(result.statusCode).json(result.fetchcourse);
   } catch (error) {
     console.error("server side  get course error", error);
+
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+export const getRecommendedCourses = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+    const userId = req.user._id;
+
+    const result = await recommendedCourses(courseId, userId);
+
+    console.log(result);
+
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: result.success,
+        message: result.message,
+      });
+    }
+
+    return res.status(result.statusCode).json(result.recommendedcourses);
+  } catch (error) {
+    console.error("server side course recommended error", error);
+
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+export const getpopularcourses = async (req, res) => {
+  try {
+    const result = await popularcourses();
+    return res.status(result.statusCode).json(result.popularcourses);
+  } catch (error) {
+    console.error("server side course recommended error", error);
 
     return res.status(500).json({ message: error.message });
   }

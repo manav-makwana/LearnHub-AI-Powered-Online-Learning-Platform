@@ -14,6 +14,10 @@ const reviewSchema = mongoose.Schema(
       type: Schema.Types.ObjectId,
       ref: "User",
     },
+    course_id: {
+      type: Schema.Types.ObjectId,
+      ref: "Course",
+    },
     likes: [
       {
         type: Schema.Types.ObjectId,

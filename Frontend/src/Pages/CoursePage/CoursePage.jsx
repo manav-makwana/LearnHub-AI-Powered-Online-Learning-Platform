@@ -3,6 +3,7 @@ import {
   ShowCourse,
   CommentBox,
   CourseContent,
+  RecommendedCourses,
 } from "../../components/index";
 
 import { useParams } from "react-router-dom";
@@ -56,6 +57,8 @@ export default function CoursePage() {
       <ShowCourse course={course} />
 
       <CourseContent sections={course?.courseVideos || []} />
+
+      <RecommendedCourses courseId={course?._id} />
 
       <hr />
 

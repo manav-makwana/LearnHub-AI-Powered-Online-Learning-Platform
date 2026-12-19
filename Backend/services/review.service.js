@@ -15,8 +15,9 @@ export const addReview = async (courseId, userId, data) => {
 
   const newReview = await Review.create({
     rating: data.rating,
-    review: data.review,
+    review: data.review.trim(),
     author: userId,
+    course_id: courseId,
   });
 
   course.reviews.push(newReview._id);
@@ -52,7 +53,7 @@ export const deleteReview = async (reviewId, courseId, userId) => {
     };
   }
 
-  if (review.author.toString() !== userId.toString()) {
+  if (String(review.author) !== String(userId)) {
     return {
       success: false,
       statusCode: 403,
