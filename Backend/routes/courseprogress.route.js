@@ -9,3 +9,4 @@ router.post("/complete-video", verifytoken, WrapAsync(completeVideo));
 router.get("/:courseId", verifytoken, WrapAsync(getProgress));
 
 export default router;
+ 

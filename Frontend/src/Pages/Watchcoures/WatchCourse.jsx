@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../../api/api";
 import { api_fastapi } from "../../api/api";
 import { useParams, useNavigate } from "react-router-dom";
@@ -11,6 +11,7 @@ export default function WatchCourse() {
   const { id: course_id } = useParams();
   const navigate = useNavigate();
   const [selectedVideo, setSelectedVideo] = useState(null);
+  const queryClient = useQueryClient();
 
   // Video controls
   const videoRef = useRef(null);
@@ -24,7 +25,7 @@ export default function WatchCourse() {
   const [showChat, setShowChat] = useState(false);
   const [transcript, setTranscript] = useState("");
 
-  const conversationId = useRef(uuidv4()); 
+  const conversationId = useRef(uuidv4());
 
   // FETCH COURSE
   const {
@@ -56,16 +57,23 @@ export default function WatchCourse() {
   // FETCH PROGRESS
   const { data: progressData, isLoading: progressLoading } = useQuery({
     queryKey: ["course-progress", course_id],
+
     queryFn: async () => {
       const res = await api.get(`/progress/${course_id}`);
       return res.data;
     },
+
     enabled: !!course_id,
-    staleTime: 30 * 1000,
   });
 
-  const progress = progressData?.percentage || 0;
-  const completedVideos = progressData?.completedVideos || [];
+  console.log(progressData);
+
+  const progress = progressData?.percentage ?? 0;
+
+  const completedVideos = progressData?.completedVideos ?? [];
+
+  console.log(progress);
+  console.log(completedVideos);
 
   // COMPLETE VIDEO MUTATION
 
@@ -97,6 +105,7 @@ export default function WatchCourse() {
       });
       setTranscript(res.data);
     };
+
     setTimeout(() => {
       fetchtranscript();
     }, 1000);
@@ -236,23 +245,25 @@ export default function WatchCourse() {
   const markVideoCompleted = () => {
     if (!selectedVideo?._id) return;
 
+    const videoId = String(selectedVideo._id);
+
     if (
-      completedVideos.includes(selectedVideo._id) ||
-      completionTriggered.current.has(selectedVideo._id)
+      completedVideos.some((id) => String(id) === videoId) ||
+      completionTriggered.current.has(videoId)
     ) {
       return;
     }
 
-    completionTriggered.current.add(selectedVideo._id);
+    completionTriggered.current.add(videoId);
 
     completeVideoMutation.mutate(
       {
         courseId: course_id,
-        videoId: selectedVideo._id,
+        videoId,
       },
       {
         onError: () => {
-          completionTriggered.current.delete(selectedVideo._id);
+          completionTriggered.current.delete(videoId);
         },
       },
     );

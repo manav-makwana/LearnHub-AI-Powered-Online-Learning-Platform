@@ -1,8 +1,27 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import "./App.css";
-import { Header, Footer } from "./components/index";
 
-function App() {
+import { Header, Footer } from "./components/index";
+import { GlobalChatbot } from "./components";
+import { ChatbotProvider } from "./context/ChatbotContext";
+import { useSelector } from "react-redux";
+
+function AppLayout() {
+  const location = useLocation();
+  const { isAuthenticated } = useSelector((state) => state.auth);
+
+  const excludedRoutes = [
+    "/watchcourse",
+    "/video",
+    "/QAPage",
+    "/login",
+    "/signup",
+  ];
+
+  const hideChatbot = excludedRoutes.some((route) =>
+    location.pathname.startsWith(route),
+  );
+
   return (
     <>
       <Header />
@@ -12,7 +31,17 @@ function App() {
       </div>
 
       <Footer />
+
+      {isAuthenticated && !hideChatbot && <GlobalChatbot />}
     </>
+  );
+}
+
+function App() {
+  return (
+    <ChatbotProvider>
+      <AppLayout />
+    </ChatbotProvider>
   );
 }
 

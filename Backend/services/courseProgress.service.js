@@ -39,23 +39,39 @@ export const userProgress = async (courseId, videoId, userId) => {
   };
 };
 
-export const retriveProgress = async (userId, courseId) => {
-  const progress = await CourseProgress.findOne({
-    userId,
-    courseId,
-  });
+export const retriveProgress = async (courseId, userId) => {
+  try {
+    console.log(userId);
+    console.log(courseId);
 
-  if (!progress) {
+    let progress = await CourseProgress.findOne({
+      userId,
+      courseId,
+    });
+
+    if (!progress) {
+      return {
+        success: true,
+        percentage: 0,
+        completedVideos: [],
+        message: "No progress found",
+      };
+    }
+
+    return {
+      success: true,
+      percentage: progress.percentage,
+      completedVideos: progress.completedVideos,
+      message: "Successfully retrieved progress",
+    };
+  } catch (error) {
+    console.error("Error retrieving progress:", error);
+
     return {
       success: false,
       percentage: 0,
       completedVideos: [],
+      message: error.message,
     };
   }
-
-  return {
-    success: true,
-    progress,
-    messsage: "successfully",
-  };
 };

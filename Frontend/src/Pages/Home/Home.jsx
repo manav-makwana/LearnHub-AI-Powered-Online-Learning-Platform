@@ -16,10 +16,10 @@ export default function Home() {
     try {
       setLoading(true);
 
-      const res = await api.get(`/course/getpages?page=${pagenumber}&limit=12`);
+      const res = await api.get(`/course/getpages?page=${pagenumber}&limit=6`);
 
       setdata(res.data.fetchdata);   
-      setTotalpages(Math.ceil(res.data.total / 12));
+      setTotalpages(Math.ceil(res.data.total / 6));
     } finally {
       setLoading(false);
     }

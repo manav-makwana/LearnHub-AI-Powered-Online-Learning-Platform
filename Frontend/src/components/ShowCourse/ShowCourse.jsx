@@ -355,7 +355,9 @@ export default function CourseShow({ course }) {
 
           <div className="showbtn-group">
             {userData?._id &&
-              (userData._id === course.owner || userData.role === "Admin") && (
+              ((userData._id === course.owner &&
+                userData.role === "Instructor") ||
+                userData.role === "Admin") && (
                 <>
                   <button className="showedit-btn" onClick={handleedit}>
                     Edit

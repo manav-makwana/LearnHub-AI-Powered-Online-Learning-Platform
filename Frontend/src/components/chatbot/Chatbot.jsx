@@ -1,7 +1,7 @@
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import axios from "axios";
+import { api_fastapi } from "../../api/api";
 import "./Chatbot.css";
 
 export default function Chatbot({
@@ -31,15 +31,12 @@ export default function Chatbot({
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        "http://localhost:8000/course/video/question",
-        {
-          question: userMessage,
-          conversation_id,
-          course_id,
-          video_id,
-        },
-      );
+      const response = await api_fastapi.post("/chatbot/video/ask", {
+        question: userMessage,
+        conversation_id,
+        course_id,
+        video_id,
+      });
 
       setMessages((prev) => [
         ...prev,

@@ -11,7 +11,7 @@ export const loginSchema = z.object({
     .regex(/[0-9]/, "Password must contain at least one number")
     .regex(/[@$!%*?&]/, "Password must contain at least one special character"),
 
-  role: z.enum(["User", "Admin"], {
+  role: z.enum(["User", "Admin","Instructor"], {
     error: "Please select a valid role",
   }),
 });

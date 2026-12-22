@@ -5,6 +5,8 @@ from contextlib import asynccontextmanager
 
 from src.utils.settings import settings
 from src.course.routes import courses_router
+from src.chatbot.routes import chatbot_router
+from src.graphs.role_based_chatbot.graph.chatbot_graph import create_chatbot
 
 
 @asynccontextmanager
@@ -19,6 +21,10 @@ async def lifespan(app: FastAPI):
     app.state.mongo_client = client
     app.state.db = client[settings.DB_NAME]
 
+    chatbot, conn = await create_chatbot()
+
+    app.state.chatbot = chatbot
+
     print("MongoDB connected successfully")
 
     try:
@@ -26,6 +32,7 @@ async def lifespan(app: FastAPI):
 
     finally:
         await client.close()
+        await conn.close()
         print("MongoDB connection closed")
 
 
@@ -48,3 +55,5 @@ app.add_middleware(
 
 
 app.include_router(courses_router)
+
+app.include_router(chatbot_router)

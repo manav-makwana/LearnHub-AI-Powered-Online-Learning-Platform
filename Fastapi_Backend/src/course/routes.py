@@ -13,6 +13,7 @@ from src.course.dtos import (
     Request_data_transcript,
     Request_data_studymaterial,
 )
+from src.utils.utils import isauthenticated
 
 courses_router = APIRouter(prefix="/course")
 
@@ -28,6 +29,7 @@ async def index_course(
 @courses_router.post("/video/question")
 async def video_question(
     body: Request_data_chatbot,
+    user=Depends(isauthenticated),
 ):
     print(body)
     return await videoquestion(body)
@@ -36,6 +38,7 @@ async def video_question(
 @courses_router.post("/video/transcript")
 async def get_video_transcript(
     body: Request_data_transcript,
+    user=Depends(isauthenticated),
     db: AsyncDatabase = Depends(get_db),
 ):
     print(body)
@@ -45,6 +48,7 @@ async def get_video_transcript(
 @courses_router.post("/video/summary")
 async def get_video_summary(
     body: Request_data_studymaterial,
+    user=Depends(isauthenticated),
     db: AsyncDatabase = Depends(get_db),
 ):
     print(body)

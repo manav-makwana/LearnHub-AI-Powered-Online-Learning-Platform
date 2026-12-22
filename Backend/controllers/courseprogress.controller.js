@@ -23,6 +23,9 @@ export const getProgress = async (req, res) => {
     const { courseId } = req.params;
     const userId = req.user.id;
     const result = await retriveProgress(courseId, userId);
+
+    console.log(result);
+
     if (!result.success) {
       return res.status(200).json({
         percentage: result.percentage,
@@ -30,7 +33,12 @@ export const getProgress = async (req, res) => {
       });
     }
 
-    return res.status(200).json(result.progress);
+    return res
+      .status(200)
+      .json({
+        percentage: result.percentage,
+        completedVideos: result.completedVideos,
+      });
   } catch (error) {
     console.error("server side retrive  course progress error", error);
 

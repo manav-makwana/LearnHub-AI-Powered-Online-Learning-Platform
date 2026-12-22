@@ -140,6 +140,8 @@ export default function Login() {
 
               <option value="User">User</option>
 
+              <option value="Instructor">Instructor</option>
+
               <option value="Admin">Admin</option>
             </select>
           </div>

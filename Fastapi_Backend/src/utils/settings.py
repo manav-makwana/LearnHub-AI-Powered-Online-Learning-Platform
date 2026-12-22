@@ -8,5 +8,6 @@ class Settings(BaseSettings):
 
     MONGO_URL: str
     DB_NAME: str
+    JWT_SECRET:str
 
 settings = Settings()

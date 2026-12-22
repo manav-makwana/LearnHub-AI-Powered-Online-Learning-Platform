@@ -74,14 +74,16 @@ export default function Header() {
           </NavLink>
 
           {/* Instructor Dashboard */}
-          <NavLink
-            to="/instructor/dashboard"
-            className={({ isActive }) =>
-              isActive ? "nav-link active-link" : "nav-link"
-            }
-          >
-            Instructor Dashboard
-          </NavLink>
+          {(userData?.role === "Instructor" || userData?.role === "Admin") && (
+            <NavLink
+              to="/instructor/dashboard"
+              className={({ isActive }) =>
+                isActive ? "nav-link active-link" : "nav-link"
+              }
+            >
+              Instructor Dashboard
+            </NavLink>
+          )}
 
           {/* Admin Dashboard */}
           {userData?.role === "Admin" && (

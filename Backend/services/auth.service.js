@@ -74,6 +74,9 @@ export const loginUser = async ({ email, password, role }) => {
     };
   }
 
+  console.log(role);
+  console.log(user.role);
+
   if (role !== user.role) {
     return {
       success: false,
