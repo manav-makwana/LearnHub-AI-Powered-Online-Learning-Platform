@@ -17,12 +17,6 @@ const userSchema = mongoose.Schema(
       required: true,
     },
     courses: [
-      { 
-        type: Schema.Types.ObjectId,
-        ref: "Course",
-      },
-    ],
-    ownCourses: [
       {
         type: Schema.Types.ObjectId,
         ref: "Course",
@@ -59,7 +53,7 @@ const userSchema = mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["User", "Admin"],
+      enum: ["User", "Instructor", "Admin"],
       default: "User",
       required: true,
     },

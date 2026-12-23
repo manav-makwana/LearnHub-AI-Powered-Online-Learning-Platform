@@ -15,15 +15,13 @@ const History = () => {
     queryKey: ["history", userData?._id],
 
     queryFn: async () => {
-      const res = await api.get(`/purchaseHistory/gethistory/${userData?._id}`);
+      const res = await api.get(`/payment/purchase-history`);
 
       if (!res.data.success) {
         throw new Error("Failed to fetch history ");
       }
       return res.data.history;
     },
-
-    enabled: !!userData?._id,
 
     staleTime: 5 * 60 * 1000,
   });
@@ -37,6 +35,9 @@ const History = () => {
       <div className="loading">{error?.message || "Something went wrong"}</div>
     );
   }
+
+  console.log(history);
+  
 
   return (
     <div className="history-container">
@@ -61,28 +62,28 @@ const History = () => {
 
           <tbody>
             {history.map((item, index) => (
-              <tr key={item._id}>
+              <tr key={item?._id}>
                 <td>{index + 1}</td>
 
                 <td>
                   <img
                     src={
-                      item.course_id.image
-                        ? `https://d135a7isassvsr.cloudfront.net/${item.course_id.image}`
+                      item?.image
+                        ? `https://d135a7isassvsr.cloudfront.net/${item?.image}`
                         : null
                     }
-                    alt={item.course_id.title}
+                    alt={item?.title}
                     className="course-image"
                   />
                 </td>
 
-                <td>{item.course_id.title}</td>
-                <td>{item.course_id.created_by}</td>
-                <td>{item.course_id.category}</td>
-                <td>{item.course_id.language}</td>
-                <td>₹{item.course_id.Dprice}</td>
+                <td>{item?.title}</td>
+                <td>{item?.created_by}</td>
+                <td>{item?.category}</td>
+                <td>{item?.language}</td>
+                <td>₹{item?.Dprice}</td>
 
-                <td>{new Date(item.purchasedAt).toLocaleDateString()}</td>
+                <td>{new Date(item?.purchasedAt).toLocaleDateString()}</td>
               </tr>
             ))}
           </tbody>

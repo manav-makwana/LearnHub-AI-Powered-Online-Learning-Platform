@@ -1,114 +1,131 @@
-import Review from "../Models/review.js";
-import Course from "../Models/course.js";
+import {
+  addReview,
+  deleteReview,
+  toggleLikeService,
+  toggleDislikeService,
+} from "../services/review.service.js";
 
+// ADD REVIEW
 export const addreview = async (req, res) => {
   try {
     const { id } = req.params;
     const { rating, review } = req.body;
-    let newreview = new Review({
+    const userId = req.user.id;
+
+    const result = await addReview(id, userId, {
       rating,
       review,
-      author: req.user.id,
     });
-    await newreview.save();
 
-    const course = await Course.findById(id);
-    course.reviews.push(newreview._id);
-    await course.save();
-
-    res.status(201).json({
-      message: "review created successfully",
-      review: newreview,
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: error.message });
-  }
-};
-
-export const deletereview = async (req, res) => {
-  try {
-    const { reviewid, id } = req.params;
-    await Course.findByIdAndUpdate(id, { $pull: { reviews: reviewid } });
-    await Review.findByIdAndDelete(reviewid);
-    res.status(200).json({
-      message: "Review deleted successfully",
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: error.message });
-  }
-};
-
-export const toggleLike = async (req, res) => {
-  try {
-    const reviewId = req.params.id;
-    const userId = req.user.id; // from auth middleware
-
-    const review = await Review.findById(reviewId);
-
-    if (!review) {
-      return res.status(404).json({
-        message: "Review not found",
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: false,
+        message: result.message,
       });
     }
 
-    // already liked -> remove like (unlike)
-    if (review.likes.includes(userId)) {
-      review.likes.pull(userId);
-    } else {
-      // add like
-      review.likes.push(userId);
-
-      // remove dislike if present
-      review.dislikes.pull(userId);
-    }
-
-    await review.save();
-
-    res.status(200).json({
-      message: "Like updated",
-      likesCount: review.likes.length,
-      dislikesCount: review.dislikes.length,
+    return res.status(result.statusCode).json({
+      success: true,
+      message: result.message,
+      review: result.review,
     });
   } catch (error) {
-    res.status(500).json(error);
+    console.error("Add Review Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+    });
   }
 };
 
+// DELETE REVIEW
+export const deletereview = async (req, res) => {
+  try {
+    const { reviewid, id } = req.params;
+    const userId = req.user._id;
+
+    const result = await deleteReview(reviewid, id, userId);
+
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: false,
+        message: result.message,
+      });
+    }
+
+    return res.status(result.statusCode).json({
+      success: true,
+      message: result.message,
+    });
+  } catch (error) {
+    console.error("Delete Review Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+    });
+  }
+};
+
+// TOGGLE LIKE
+export const toggleLike = async (req, res) => {
+  try {
+    const reviewId = req.params.id;
+    const userId = req.user.id;
+
+    const result = await toggleLikeService(reviewId, userId);
+
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: false,
+        message: result.message,
+      });
+    }
+
+    return res.status(result.statusCode).json({
+      success: true,
+      message: result.message,
+      likesCount: result.likesCount,
+      dislikesCount: result.dislikesCount,
+    });
+  } catch (error) {
+    console.error("Toggle Like Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+    });
+  }
+};
+
+// TOGGLE DISLIKE
 export const toggleDislike = async (req, res) => {
   try {
     const reviewId = req.params.id;
     const userId = req.user.id;
 
-    const review = await Review.findById(reviewId);
+    const result = await toggleDislikeService(reviewId, userId);
 
-    if (!review) {
-      return res.status(404).json({
-        message: "Review not found",
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: false,
+        message: result.message,
       });
     }
 
-    // if already disliked -> remove dislike
-    if (review.dislikes.includes(userId)) {
-      review.dislikes.pull(userId);
-    } else {
-      review.dislikes.push(userId);
-
-      // remove like if exists
-      review.likes.pull(userId);
-    }
-
-    await review.save();
-
-    res.status(200).json({
-      message: "Dislike updated",
-      likesCount: review.likes.length,
-      dislikesCount: review.dislikes.length,
+    return res.status(result.statusCode).json({
+      success: true,
+      message: result.message,
+      likesCount: result.likesCount,
+      dislikesCount: result.dislikesCount,
     });
   } catch (error) {
-    res.status(500).json(error);
+    console.error("Toggle Dislike Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
+    });
   }
 };
-
-

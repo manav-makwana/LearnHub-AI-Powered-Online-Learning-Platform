@@ -4,10 +4,12 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import api from "../../../api/api";
 import { uploadToS3 } from "../../../utils/uploadToS3";
+import { QueryClient } from "@tanstack/react-query";
 
 export default function EditUserForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const queryClient = new QueryClient();
 
   const [file, setFile] = useState(null);
 

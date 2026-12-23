@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ObjectId } from "bson";
+
 import "./AddCourseForm.css";
 import api from "../../api/api";
 import { data } from "../../../public/data";
@@ -9,9 +11,21 @@ import {
 } from "../../../../shared/validation/AddCourseSchema/courseSchemaFrontend";
 import { uploadToS3 } from "../../utils/uploadToS3.js";
 import { getVideoDuration } from "../../utils/getVideoDuration .js";
-import { ObjectId } from "bson";
+import { uploadLargeFileToS3 } from "../../utils/uploadLargeFileToS3.js";
+
+const createEmptySection = (sectionOrder) => ({
+  sectionTitle: "",
+  sectionOrder,
+  videos: [],
+});
 
 export default function AddCourseForm() {
+  const navigate = useNavigate();
+
+  // Generate the course ID once when the component mounts.
+  const [courseId] = useState(() => new ObjectId().toString());
+
+  // Course information.
   const [courseData, setCourseData] = useState({
     title: "",
     description: "",
@@ -25,158 +39,374 @@ export default function AddCourseForm() {
     language: "",
     previewVideo: null,
   });
-  const [sections, setSections] = useState([
-    {
-      sectionTitle: "",
-      sectionOrder: 1,
-      videos: [],
-    },
-  ]);
-  const [loading, setLoading] = useState(false);
+
+  // Course sections and their lecture videos.
+  const [sections, setSections] = useState([createEmptySection(1)]);
+
   const [subCategories, setSubCategories] = useState([]);
-  const [step, setStep] = useState(1);
   const [errors, setErrors] = useState({});
-  const navigate = useNavigate();
-  const courseId = new ObjectId().toString();
+  const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
 
-  // handle form input fileds
-  const handleChange = (e) => {
-    const { name, value, type, files } = e.target;
+  const [uploadItems, setUploadItems] = useState([]);
+  const [uploadStatus, setUploadStatus] = useState("");
 
-    setCourseData((prev) => ({
-      ...prev,
-      [name]: type === "file" ? files[0] : value,
-    }));
+  // Remove an error when the user changes the corresponding field.
+  const clearFieldError = (fieldName) => {
+    setErrors((prev) => {
+      if (!prev[fieldName]) return prev;
+
+      const updatedErrors = { ...prev };
+      delete updatedErrors[fieldName];
+      return updatedErrors;
+    });
   };
 
-  // handle category change
-  const handleCategoryChange = (e) => {
-    const value = e.target.value;
-
-    const selected = data.find((cat) => cat.name === value);
+  // Handle normal text, number, and file inputs.
+  const handleChange = (event) => {
+    const { name, value, type, files } = event.target;
+    const fieldValue = type === "file" ? (files?.[0] ?? null) : value;
 
     setCourseData((prev) => ({
       ...prev,
-      category: value,
+      [name]: fieldValue,
+    }));
+
+    clearFieldError(name);
+  };
+
+  // Handle category selection and update available subcategories.
+  const handleCategoryChange = (event) => {
+    const selectedCategory = event.target.value;
+    const selected = data.find(
+      (category) => category.name === selectedCategory,
+    );
+
+    setCourseData((prev) => ({
+      ...prev,
+      category: selectedCategory,
       subCategory: "",
     }));
 
-    setSubCategories(selected ? selected.sub : []);
+    setSubCategories(selected?.sub ?? []);
+    clearFieldError("category");
+    clearFieldError("subCategory");
   };
 
-  // handle subcategory change
-  const handlesubcategory = (e) => {
-    const value = e.target.value;
+  // Handle subcategory selection.
+  const handleSubcategoryChange = (event) => {
     setCourseData((prev) => ({
       ...prev,
-      subCategory: value,
+      subCategory: event.target.value,
     }));
+
+    clearFieldError("subCategory");
   };
 
-  // add section
-  const addSection = () => {
-    setSections([
-      ...sections,
-      {
-        sectionTitle: "",
-        sectionOrder: sections.length + 1,
-        videos: [],
-      },
-    ]);
-  };
+  // Convert Zod validation issues into an object usable by the form.
+  const getValidationErrors = (validationError) => {
+    const fieldErrors = {};
 
-  // add video inside section
-  const addVideo = (sectionIndex) => {
-    const updated = [...sections];
-    updated[sectionIndex].videos.push({
-      title: "",
-      file: null,
-      order: updated[sectionIndex].videos.length + 1,
+    validationError.issues.forEach((issue) => {
+      const fieldName = issue.path.join(".");
+
+      // Keep the first error for each field.
+      if (!fieldErrors[fieldName]) {
+        fieldErrors[fieldName] = issue.message;
+      }
     });
-    setSections(updated);
+
+    return fieldErrors;
   };
 
-  // update section title
-  const updateSectionTitle = (index, value) => {
-    const updated = [...sections];
-    updated[index].sectionTitle = value;
-    setSections(updated);
-  };
+  // Validate course details before moving to the sections step.
+  const handleNextStep = () => {
+    const result = courseSchema.safeParse(courseData);
 
-  // update video
-  const updateVideo = (sIndex, vIndex, field, value) => {
-    const updated = [...sections];
-    updated[sIndex].videos[vIndex][field] = value;
-    setSections(updated);
-  };
-
-  // handle submit
-  const handelsubmit = async (e) => {
-    e.preventDefault();
-
-    const courseResult = courseSchema.safeParse(courseData);
-    const sectionResult = sectionSchema.safeParse(sections);
-
-    if (!courseResult.success || !sectionResult.success) {
-      const fieldErrors = {};
-
-      if (!courseResult.success) {
-        courseResult.error.issues.forEach((err) => {
-          fieldErrors[err.path.join(".")] = err.message;
-        });
-      }
-
-      if (!sectionResult.success) {
-        sectionResult.error.issues.forEach((err) => {
-          fieldErrors[err.path.join(".")] = err.message;
-        });
-      }
-
-      setErrors(fieldErrors);
-      console.log(fieldErrors);
-      
-      alert("some thing went wrong please check and try again!");
+    if (!result.success) {
+      setErrors(getValidationErrors(result.error));
       return;
     }
 
     setErrors({});
+    setStep(2);
+  };
+
+  // Add a new empty section.
+  const handleAddSection = () => {
+    setSections((prev) => [...prev, createEmptySection(prev.length + 1)]);
+  };
+
+  // Delete a section and update the remaining section order.
+  const handleDeleteSection = (sectionIndex) => {
+    setSections((prev) =>
+      prev
+        .filter((_, index) => index !== sectionIndex)
+        .map((section, index) => ({
+          ...section,
+          sectionOrder: index + 1,
+        })),
+    );
+
+    setErrors((prev) => {
+      const updatedErrors = {};
+
+      Object.entries(prev).forEach(([key, value]) => {
+        const [index, ...rest] = key.split(".");
+        if (!/^\d+$/.test(index)) {
+          updatedErrors[key] = value;
+          return;
+        }
+
+        const oldIndex = Number(index);
+        if (oldIndex < sectionIndex) {
+          updatedErrors[key] = value;
+        } else if (oldIndex > sectionIndex) {
+          updatedErrors[`${oldIndex - 1}.${rest.join(".")}`] = value;
+        }
+      });
+
+      return updatedErrors;
+    });
+  };
+
+  // Update a section title.
+  const handleSectionTitleChange = (sectionIndex, value) => {
+    setSections((prev) =>
+      prev.map((section, index) =>
+        index === sectionIndex ? { ...section, sectionTitle: value } : section,
+      ),
+    );
+
+    clearFieldError(`${sectionIndex}.sectionTitle`);
+  };
+
+  // Add a lecture video to a section.
+  const handleAddVideo = (sectionIndex) => {
+    setSections((prev) =>
+      prev.map((section, index) => {
+        if (index !== sectionIndex) return section;
+
+        return {
+          ...section,
+          videos: [
+            ...section.videos,
+            {
+              title: "",
+              file: null,
+              order: section.videos.length + 1,
+            },
+          ],
+        };
+      }),
+    );
+  };
+
+  // Update a lecture video's title or selected file.
+  const handleVideoChange = (sectionIndex, videoIndex, field, value) => {
+    setSections((prev) =>
+      prev.map((section, currentSectionIndex) => {
+        if (currentSectionIndex !== sectionIndex) return section;
+
+        return {
+          ...section,
+          videos: section.videos.map((video, currentVideoIndex) =>
+            currentVideoIndex === videoIndex
+              ? { ...video, [field]: value }
+              : video,
+          ),
+        };
+      }),
+    );
+
+    clearFieldError(`${sectionIndex}.videos.${videoIndex}.${field}`);
+  };
+
+  // Remove a lecture video and update the remaining video order.
+  const handleRemoveVideo = (sectionIndex, videoIndex) => {
+    setSections((prev) =>
+      prev.map((section, currentSectionIndex) => {
+        if (currentSectionIndex !== sectionIndex) return section;
+
+        return {
+          ...section,
+          videos: section.videos
+            .filter((_, index) => index !== videoIndex)
+            .map((video, index) => ({
+              ...video,
+              order: index + 1,
+            })),
+        };
+      }),
+    );
+
+    setErrors((prev) => {
+      const updatedErrors = {};
+
+      Object.entries(prev).forEach(([key, value]) => {
+        const match = key.match(/^(\d+)\.videos\.(\d+)\.(.+)$/);
+
+        if (!match) {
+          updatedErrors[key] = value;
+          return;
+        }
+
+        const [, section, video, field] = match;
+        const currentSection = Number(section);
+        const currentVideo = Number(video);
+
+        if (currentSection !== sectionIndex || currentVideo < videoIndex) {
+          updatedErrors[key] = value;
+        } else if (currentVideo > videoIndex) {
+          updatedErrors[
+            `${currentSection}.videos.${currentVideo - 1}.${field}`
+          ] = value;
+        }
+      });
+
+      return updatedErrors;
+    });
+  };
+
+  // Validate all form data before uploading files.
+  const validateForm = () => {
+    const courseResult = courseSchema.safeParse(courseData);
+    const sectionResult = sectionSchema.safeParse(sections);
+
+    const fieldErrors = {
+      ...(courseResult.success ? {} : getValidationErrors(courseResult.error)),
+      ...(sectionResult.success
+        ? {}
+        : getValidationErrors(sectionResult.error)),
+    };
+
+    setErrors(fieldErrors);
+
+    return courseResult.success && sectionResult.success;
+  };
+
+  // detect for large and small file upload
+
+  const uploadCourseFile = async (file, folder, fileId) => {
+    if (!file) return null;
+
+    const MULTIPART_THRESHOLD = 100 * 1024 * 1024;
+
+    const onProgress = (percentage) => {
+      setUploadItems((previous) =>
+        previous.map((item) =>
+          item.id === fileId ? { ...item, progress: percentage } : item,
+        ),
+      );
+    };
+
+    if (file.size >= MULTIPART_THRESHOLD) {
+      return uploadLargeFileToS3(file, folder, onProgress);
+    }
+
+    return uploadToS3(file, folder, onProgress);
+  };
+
+  const totalUploadSize = uploadItems.reduce(
+    (total, item) => total + item.size,
+    0,
+  );
+
+  const uploadedSize = uploadItems.reduce(
+    (total, item) => total + (item.size * item.progress) / 100,
+    0,
+  );
+
+  const overallUploadProgress = totalUploadSize
+    ? Math.round((uploadedSize / totalUploadSize) * 100)
+    : 0;
+
+  // Upload course files, build the API payload, and submit the course.
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (loading || !validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+    setUploadStatus("Preparing files...");
 
     try {
-      setLoading(true);
+      const courseFolder = `courses/${courseId}`;
+      const lectureFolder = `${courseFolder}/lectures`;
 
-      // Upload image
-      const imageKey = await uploadToS3(
-        courseData.image,
-        `courses/${courseId}`,
+      // Prepare all files for progress tracking.
+      const lectureTasks = sections.flatMap((section, sectionIndex) =>
+        section.videos.map((video, videoIndex) => ({
+          id: `lecture-${sectionIndex}-${videoIndex}`,
+          file: video.file,
+        })),
       );
 
-      // Upload preview video
-      const previewKey = await uploadToS3(
-        courseData.previewVideo,
-        `courses/${courseId}`,
+      const allTasks = [
+        {
+          id: "thumbnail",
+          file: courseData.image,
+        },
+        {
+          id: "preview",
+          file: courseData.previewVideo,
+        },
+        ...lectureTasks,
+      ];
+
+      setUploadItems(
+        allTasks
+          .filter((task) => task.file)
+          .map((task) => ({
+            id: task.id,
+            name: task.file.name,
+            size: task.file.size,
+            progress: 0,
+          })),
       );
 
-      // Upload lecture videos
+      // Upload thumbnail and preview video concurrently.
+      setUploadStatus("Uploading course files...");
+
+      const [imageKey, previewKey] = await Promise.all([
+        uploadCourseFile(courseData.image, courseFolder, "thumbnail"),
+        uploadCourseFile(courseData.previewVideo, courseFolder, "preview"),
+      ]);
+
+      // Upload lecture videos.
       const updatedSections = [];
 
-      for (const section of sections) {
-        const videos = [];
+      for (
+        let sectionIndex = 0;
+        sectionIndex < sections.length;
+        sectionIndex++
+      ) {
+        const section = sections[sectionIndex];
+        const uploadedVideos = [];
 
-        for (const video of section.videos) {
-          // Get duration before upload
+        for (
+          let videoIndex = 0;
+          videoIndex < section.videos.length;
+          videoIndex++
+        ) {
+          const video = section.videos[videoIndex];
+
+          setUploadStatus(`Uploading lecture: ${video.title}`);
+
           const duration = await getVideoDuration(video.file);
 
-
-          // Upload to S3
-          const lectureKey = await uploadToS3(
+          const lectureKey = await uploadCourseFile(
             video.file,
-            `courses/${courseId}/lectures`,
+            lectureFolder,
+            `lecture-${sectionIndex}-${videoIndex}`,
           );
 
-          videos.push({
+          uploadedVideos.push({
             title: video.title,
             lectureUrl: lectureKey,
-            duration: duration,
+            duration, 
             order: video.order,
           });
         }
@@ -184,427 +414,483 @@ export default function AddCourseForm() {
         updatedSections.push({
           sectionTitle: section.sectionTitle,
           sectionOrder: section.sectionOrder,
-          videos,
+          videos: uploadedVideos,
         });
       }
 
-      // Final payload (JSON)
+      // Submit course after all uploads finish.
+      setUploadStatus("Saving course details...");
+
       const payload = {
-        _id: String(courseId),
+        _id: courseId,
         ...courseData,
         image: imageKey,
         previewVideo: previewKey,
         courseVideos: updatedSections,
       };
-      console.log(payload);
-      
-      const res = await api.post("/instructor/addcourse", payload);
-      alert(res.data.message);
-      setLoading(false);
+
+      const response = await api.post("/instructor/addcourse", payload);
+
+      alert(response.data.message);
       navigate("/instructor/dashboard");
     } catch (error) {
-      console.log(error.response?.data);
-      console.log(error.response?.status);
-      alert(error.response?.data?.message || "Upload failed");
+      console.error("Course upload failed:", error);
+      console.error("Server response:", error.response?.data);
+
+      alert(error.response?.data?.message || "Course upload failed.");
     } finally {
       setLoading(false);
+      setUploadStatus("");
     }
   };
 
-  // handle delete section
-  const sectiondelete = (secIndex) => {
-    const updated = sections.filter((_, index) => index !== secIndex);
-
-    const newupdated = updated.map((section, index) => ({
-      ...section,
-      sectionOrder: index + 1,
-    }));
-
-    setSections(newupdated);
-  };
-
-  // handle remove video from section
-  const videoremove = (sIndex, vIndex) => {
-    const updated = [...sections];
-    updated.forEach((section, index) => {
-      if (index === sIndex) {
-        section.videos = section.videos
-          .filter((_, index) => index !== vIndex)
-          .map((video, index) => ({
-            ...video,
-            order: index + 1,
-          }));
-      }
-    });
-    setSections(updated);
-  };
-
   return (
-    <>
-      <div className="form-container">
-        {loading && <div className="loading-overlay"></div>}
-        <form onSubmit={handelsubmit} encType="multipart/form-data">
-          <fieldset disabled={loading}>
-            <div
-              className="step1"
-              style={{ display: step === 1 ? "block" : "none" }}
-            >
-              <h2 className="form-title">Course Details</h2>
+    <div className="form-container">
+      <form onSubmit={handleSubmit} encType="multipart/form-data">
+        <fieldset disabled={loading}>
+          {/* STEP 1: COURSE DETAILS */}
+          <div
+            className="step1"
+            style={{ display: step === 1 ? "block" : "none" }}
+          >
+            <h2 className="form-title">Course Details</h2>
+
+            {/* Course title */}
+            <div className="addform-group">
+              <label htmlFor="title">Title:</label>
+              <input
+                id="title"
+                type="text"
+                name="title"
+                value={courseData.title}
+                placeholder="Enter course title"
+                onChange={handleChange}
+                required
+              />
+              {errors.title && <p className="error">{errors.title}</p>}
+            </div>
+
+            {/* Course description */}
+            <div className="addform-group">
+              <label htmlFor="description">Description:</label>
+              <textarea
+                id="description"
+                name="description"
+                value={courseData.description}
+                placeholder="Enter course description"
+                onChange={handleChange}
+                required
+              />
+              {errors.description && (
+                <p className="error">{errors.description}</p>
+              )}
+            </div>
+
+            {/* Course creator */}
+            <div className="addform-group">
+              <label htmlFor="created_by">Created By:</label>
+              <input
+                id="created_by"
+                type="text"
+                name="created_by"
+                value={courseData.created_by}
+                placeholder="Hosted by"
+                onChange={handleChange}
+                required
+              />
+              {errors.created_by && (
+                <p className="error">{errors.created_by}</p>
+              )}
+            </div>
+
+            {/* Course thumbnail */}
+            <div className="addform-group">
+              <label htmlFor="image">Course Image:</label>
+              <input
+                id="image"
+                type="file"
+                name="image"
+                accept="image/*"
+                onChange={handleChange}
+                required
+              />
+              {errors.image && <p className="error">{errors.image}</p>}
+            </div>
+
+            {/* Course pricing */}
+            <div className="form-row">
               <div className="addform-group">
-                {/* title */}
-                <label htmlFor="title">Title : </label>
+                <label htmlFor="Oprice">Original Price:</label>
                 <input
-                  type="text"
-                  name="title"
-                  value={courseData.title}
-                  id="title"
-                  placeholder="enter a title"
+                  id="Oprice"
+                  type="number"
+                  name="Oprice"
+                  value={courseData.Oprice}
+                  placeholder="Enter original price"
                   onChange={handleChange}
                   required
                 />
-                {errors.title && <p className="error">{errors.title}</p>}
+                {errors.Oprice && <p className="error">{errors.Oprice}</p>}
               </div>
 
-              {/* description */}
               <div className="addform-group">
-                <label htmlFor="description">Description : </label>
+                <label htmlFor="Dprice">Discounted Price:</label>
                 <input
-                  type="text"
-                  value={courseData.description}
-                  placeholder="enter a description"
-                  name="description"
+                  id="Dprice"
+                  type="number"
+                  name="Dprice"
+                  value={courseData.Dprice}
+                  placeholder="Enter discounted price"
                   onChange={handleChange}
                   required
                 />
-                {errors.description && (
-                  <p className="error">{errors.description}</p>
-                )}
+                {errors.Dprice && <p className="error">{errors.Dprice}</p>}
               </div>
+            </div>
 
-              {/* created by */}
+            {/* Course category */}
+            <div className="form-row">
               <div className="addform-group">
-                <label htmlFor="createdby">Created By : </label>
-                <input
-                  type="text"
-                  value={courseData.created_by}
-                  placeholder="Hosted By"
-                  name="created_by"
-                  onChange={handleChange}
+                <label htmlFor="category">Category:</label>
+                <select
+                  id="category"
+                  name="category"
+                  value={courseData.category}
+                  onChange={handleCategoryChange}
                   required
-                />
-                {errors.created_by && (
-                  <p className="error">{errors.created_by}</p>
-                )}
+                >
+                  <option value="">Select Category</option>
+                  {data.map((category) => (
+                    <option key={category.name} value={category.name}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+                {errors.category && <p className="error">{errors.category}</p>}
               </div>
 
-              {/* image */}
+              {/* Course subcategory */}
               <div className="addform-group">
-                <label htmlFor="image">image : </label>
-                <input
-                  type="file"
-                  name="image"
-                  id="image"
-                  onChange={handleChange}
+                <label htmlFor="subCategory">Subcategory:</label>
+                <select
+                  id="subCategory"
+                  name="subCategory"
+                  value={courseData.subCategory}
+                  onChange={handleSubcategoryChange}
                   required
-                  accept="image/*"
-                />
-                {errors.image && <p className="error">{errors.image}</p>}
-              </div>
-
-              {/* original and discounted price */}
-              <div className="form-row">
-                <div className="addform-group">
-                  <label htmlFor="Oprice">Original price : </label>
-                  <input
-                    type="number"
-                    name="Oprice"
-                    id="Oprice"
-                    placeholder="enter a Original Price"
-                    value={courseData.Oprice}
-                    onChange={handleChange}
-                    required
-                  />
-                  {errors.Oprice && <p className="error">{errors.Oprice}</p>}
-                </div>
-
-                <div className="addform-group">
-                  <label htmlFor="Dprice">Discounted price : </label>
-                  <input
-                    type="number"
-                    name="Dprice"
-                    id="Dprice"
-                    placeholder="enter a Discounted Price"
-                    value={courseData.Dprice}
-                    onChange={handleChange}
-                    required
-                  />
-                  {errors.Dprice && <p className="error">{errors.Dprice}</p>}
-                </div>
-              </div>
-
-              {/* category */}
-              <div className="form-row">
-                <div className="addform-group">
-                  <label htmlFor="category">Category :</label>
-                  <select
-                    name="category"
-                    value={courseData.category}
-                    onChange={handleCategoryChange}
-                    required
-                  >
-                    <option value="">Select Category</option>
-                    {data.map((cat, index) => (
-                      <option key={index} value={cat.name}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* subcategory */}
-                <div className="addform-group">
-                  <label htmlFor="subCategory">Sub-Category :</label>
-                  <select
-                    name="subCategory"
-                    value={courseData.subCategory}
-                    onChange={handlesubcategory}
-                    required
-                  >
-                    <option value="">Select SubCategory</option>
-                    {subCategories.map((sub, index) => (
-                      <option key={index} value={sub}>
-                        {sub}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* main content */}
-              <div className="addform-group">
-                <label htmlFor="mainContent">Main-content :</label>
-                <input
-                  type="text"
-                  value={courseData.mainContent}
-                  name="mainContent"
-                  id="mainContent"
-                  placeholder="Enter a mainContent"
-                  onChange={handleChange}
-                  required
-                />
-                {errors.created_by && (
-                  <p className="error">{errors.mainContent}</p>
-                )}
-              </div>
-
-              {/* language */}
-              <div className="addform-group">
-                <label htmlFor="language">Language : </label>
-                <input
-                  type="text"
-                  value={courseData.language}
-                  name="language"
-                  id="language"
-                  placeholder="Enter a language"
-                  onChange={handleChange}
-                  required
-                />
-                {errors.language && <p className="error">{errors.language}</p>}
-              </div>
-
-              {/* preview video */}
-              <div className="addform-group">
-                <label htmlFor="video">Preview Video : </label>
-                <input
-                  type="file"
-                  name="previewVideo"
-                  id="video"
-                  accept="video/*"
-                  onChange={handleChange}
-                  required
-                />
-                {errors.previewVideo && (
-                  <p className="error">{errors.previewVideo}</p>
+                  disabled={!courseData.category}
+                >
+                  <option value="">Select Subcategory</option>
+                  {subCategories.map((subcategory) => (
+                    <option key={subcategory} value={subcategory}>
+                      {subcategory}
+                    </option>
+                  ))}
+                </select>
+                {errors.subCategory && (
+                  <p className="error">{errors.subCategory}</p>
                 )}
               </div>
             </div>
 
-            {/* course section part */}
-            <div
-              className="step2"
-              style={{ display: step === 2 ? "block" : "none" }}
-            >
-              <h3 className="coursesectionH">Course Sections</h3>
+            {/* Main course content */}
+            <div className="addform-group">
+              <label htmlFor="mainContent">Main Content:</label>
+              <input
+                id="mainContent"
+                type="text"
+                name="mainContent"
+                value={courseData.mainContent}
+                placeholder="Enter the main course content"
+                onChange={handleChange}
+                required
+              />
+              {errors.mainContent && (
+                <p className="error">{errors.mainContent}</p>
+              )}
+            </div>
 
-              {/* section */}
-              {sections.map((section, sIndex) => (
-                <div
-                  key={sIndex}
-                  className={`section-box ${
-                    errors[`${sIndex}.videos`] ||
-                    errors[`${sIndex}.sectionTitle`]
-                      ? "input-error"
-                      : ""
-                  }`}
+            {/* Course language */}
+            <div className="addform-group">
+              <label htmlFor="language">Language:</label>
+              <input
+                id="language"
+                type="text"
+                name="language"
+                value={courseData.language}
+                placeholder="Enter course language"
+                onChange={handleChange}
+                required
+              />
+              {errors.language && <p className="error">{errors.language}</p>}
+            </div>
+
+            {/* Preview video */}
+            <div className="addform-group">
+              <label htmlFor="previewVideo">Preview Video:</label>
+              <input
+                id="previewVideo"
+                type="file"
+                name="previewVideo"
+                accept="video/*"
+                onChange={handleChange}
+                required
+              />
+              {errors.previewVideo && (
+                <p className="error">{errors.previewVideo}</p>
+              )}
+            </div>
+          </div>
+
+          {/* STEP 2: COURSE SECTIONS */}
+          <div
+            className="step2"
+            style={{ display: step === 2 ? "block" : "none" }}
+          >
+            <h2 className="coursesectionH">Course Sections</h2>
+
+            {sections.map((section, sectionIndex) => (
+              <div
+                key={sectionIndex}
+                className={`section-box ${
+                  errors[`${sectionIndex}.videos`] ||
+                  errors[`${sectionIndex}.sectionTitle`]
+                    ? "input-error"
+                    : ""
+                }`}
+              >
+                <div className="section-header">
+                  <span className="secIndex">{sectionIndex + 1}</span>
+
+                  <div className="section-title-wrapper">
+                    <input
+                      type="text"
+                      className={`sectioninput ${
+                        errors[`${sectionIndex}.sectionTitle`]
+                          ? "input-error"
+                          : ""
+                      }`}
+                      placeholder="Section Title"
+                      value={section.sectionTitle}
+                      onChange={(event) =>
+                        handleSectionTitleChange(
+                          sectionIndex,
+                          event.target.value,
+                        )
+                      }
+                    />
+
+                    {errors[`${sectionIndex}.sectionTitle`] && (
+                      <p className="error">
+                        {errors[`${sectionIndex}.sectionTitle`]}
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="secdelete-btn"
+                    onClick={() => handleDeleteSection(sectionIndex)}
+                    disabled={sections.length === 1}
+                  >
+                    Delete
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="addbutton"
+                  onClick={() => handleAddVideo(sectionIndex)}
                 >
-                  <div className="section-header">
-                    <span className="secIndex">{sIndex + 1}</span>
+                  Add Video
+                </button>
 
-                    <div className="section-title-wrapper">
+                {errors[`${sectionIndex}.videos`] && (
+                  <p className="error">{errors[`${sectionIndex}.videos`]}</p>
+                )}
+
+                {section.videos.map((video, videoIndex) => (
+                  <div key={videoIndex} className="video-row">
+                    <span className="videoIndex">{videoIndex + 1}</span>
+
+                    <div className="video-input-group">
                       <input
-                        placeholder="Section Title"
-                        value={section.sectionTitle}
-                        className={`sectioninput ${
-                          errors[`${sIndex}.sectionTitle`] ? "input-error" : ""
+                        type="text"
+                        className={`sectionvideo ${
+                          errors[`${sectionIndex}.videos.${videoIndex}.title`]
+                            ? "input-error"
+                            : ""
                         }`}
-                        onChange={(e) =>
-                          updateSectionTitle(sIndex, e.target.value)
+                        placeholder="Video Title"
+                        value={video.title}
+                        onChange={(event) =>
+                          handleVideoChange(
+                            sectionIndex,
+                            videoIndex,
+                            "title",
+                            event.target.value,
+                          )
                         }
                       />
 
-                      {errors[`${sIndex}.sectionTitle`] && (
+                      {errors[`${sectionIndex}.videos.${videoIndex}.title`] && (
                         <p className="error">
-                          {errors[`${sIndex}.sectionTitle`]}
+                          {errors[`${sectionIndex}.videos.${videoIndex}.title`]}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="video-input-group">
+                      <input
+                        type="file"
+                        accept="video/*"
+                        className={`sectionvideo ${
+                          errors[`${sectionIndex}.videos.${videoIndex}.file`]
+                            ? "input-error"
+                            : ""
+                        }`}
+                        onChange={(event) =>
+                          handleVideoChange(
+                            sectionIndex,
+                            videoIndex,
+                            "file",
+                            event.target.files?.[0] ?? null,
+                          )
+                        }
+                      />
+
+                      {errors[`${sectionIndex}.videos.${videoIndex}.file`] && (
+                        <p className="error">
+                          {errors[`${sectionIndex}.videos.${videoIndex}.file`]}
                         </p>
                       )}
                     </div>
 
                     <button
                       type="button"
-                      className="secdelete-btn"
-                      onClick={() => sectiondelete(sIndex)}
+                      className="vidremove-btn"
+                      onClick={() =>
+                        handleRemoveVideo(sectionIndex, videoIndex)
+                      }
                     >
-                      🗑 Delete
+                      Remove
                     </button>
                   </div>
+                ))}
+              </div>
+            ))}
 
-                  <button
-                    type="button"
-                    className="addbutton"
-                    onClick={() => addVideo(sIndex)}
+            <button
+              type="button"
+              className="addbutton"
+              onClick={handleAddSection}
+            >
+              Add Section
+            </button>
+
+            {errors[""] && <p className="error">{errors[""]}</p>}
+          </div>
+        </fieldset>
+
+        {loading && uploadItems.length > 0 && (
+          <div className="upload-progress-container">
+            <div className="upload-progress-header">
+              <h3>Uploading Course</h3>
+              <span>{overallUploadProgress}%</span>
+            </div>
+
+            <div
+              className="upload-progress-track"
+              role="progressbar"
+              aria-label="Overall upload progress"
+              aria-valuenow={overallUploadProgress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="upload-progress-fill"
+                style={{
+                  width: `${overallUploadProgress}%`,
+                }}
+              />
+            </div>
+
+            <p className="upload-status">{uploadStatus}</p>
+
+            <div className="upload-file-list">
+              {uploadItems.map((item) => (
+                <div className="upload-file-item" key={item.id}>
+                  <div className="upload-file-info">
+                    <span className="upload-file-name">{item.name}</span>
+
+                    <span className="upload-file-percentage">
+                      {item.progress}%
+                    </span>
+                  </div>
+
+                  <div
+                    className="upload-file-track"
+                    role="progressbar"
+                    aria-label={`${item.name} upload progress`}
+                    aria-valuenow={item.progress}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
                   >
-                    Add Video
-                  </button>
-
-                  {/* Show section videos error */}
-                  {errors[`${sIndex}.videos`] && (
-                    <p className="error">{errors[`${sIndex}.videos`]}</p>
-                  )}
-
-                  {section.videos.map((video, vIndex) => (
-                    <div key={vIndex} className="video-row">
-                      <span className="videoIndex">{vIndex + 1}</span>
-
-                      <div className="video-input-group">
-                        <input
-                          placeholder="Video Title"
-                          value={video.title}
-                          className={`sectionvideo ${
-                            errors[`${sIndex}.videos.${vIndex}.title`]
-                              ? "input-error"
-                              : ""
-                          }`}
-                          onChange={(e) =>
-                            updateVideo(sIndex, vIndex, "title", e.target.value)
-                          }
-                        />
-
-                        {errors[`${sIndex}.videos.${vIndex}.title`] && (
-                          <p className="error">
-                            {errors[`${sIndex}.videos.${vIndex}.title`]}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="video-input-group">
-                        <input
-                          type="file"
-                          accept="video/*"
-                          className={`sectionvideo ${
-                            errors[`${sIndex}.videos.${vIndex}.file`]
-                              ? "input-error"
-                              : ""
-                          }`}
-                          onChange={(e) =>
-                            updateVideo(
-                              sIndex,
-                              vIndex,
-                              "file",
-                              e.target.files[0],
-                            )
-                          }
-                        />
-
-                        {errors[`${sIndex}.videos.${vIndex}.file`] && (
-                          <p className="error">
-                            {errors[`${sIndex}.videos.${vIndex}.file`]}
-                          </p>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        className="vidremove-btn"
-                        onClick={() => videoremove(sIndex, vIndex)}
-                      >
-                        ✖ Remove
-                      </button>
-                    </div>
-                  ))}
+                    <div
+                      className="upload-file-fill"
+                      style={{
+                        width: `${item.progress}%`,
+                      }}
+                    />
+                  </div>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* FORM NAVIGATION */}
+        <div className="formbuttons">
+          {step === 1 && (
+            <>
+              <button
+                type="button"
+                className="nextform-btn"
+                onClick={handleNextStep}
+                disabled={loading}
+              >
+                Next
+              </button>
 
               <button
                 type="button"
-                className="addbutton"
-                onClick={addSection}
+                className="backform-btn"
+                onClick={() => navigate("/instructor/dashboard")}
                 disabled={loading}
               >
-                Add Section
+                Back
               </button>
-              {errors[""] && <p className="error">{errors[""]}</p>}
-            </div>
-          </fieldset>
-          <div className="formbuttons">
-            {step === 2 && (
+            </>
+          )}
+
+          {step === 2 && (
+            <>
               <button
-                className="prevform-btn"
                 type="button"
+                className="prevform-btn"
                 onClick={() => setStep(1)}
                 disabled={loading}
               >
                 Prev
               </button>
-            )}
-            {step === 1 && (
-              <>
-                <button
-                  className="nextform-btn"
-                  type="button"
-                  onClick={() => setStep(2)}
-                  disabled={loading}
-                >
-                  Next
-                </button>
-                <button
-                  className="backform-btn"
-                  type="button"
-                  onClick={() => navigate(`/instructor/dashboard`)}
-                >
-                  Back
-                </button>
-              </>
-            )}
-          </div>
-          {step === 2 && (
-            <div>
+
               <button type="submit" className="submit-btn" disabled={loading}>
                 {loading ? "Submitting..." : "Submit"}
               </button>
-            </div>
+            </>
           )}
-        </form>
-      </div>
-    </>
+        </div>
+      </form>
+    </div>
   );
 }

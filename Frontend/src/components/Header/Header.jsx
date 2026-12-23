@@ -63,15 +63,27 @@ export default function Header() {
             Explore
           </NavLink>
 
-          {/* Instructor Dashboard */}
+          {/* top course */}
           <NavLink
-            to="/instructor/dashboard"
+            to="/topcourses"
             className={({ isActive }) =>
               isActive ? "nav-link active-link" : "nav-link"
             }
           >
-            Instructor Dashboard
+            Top course
           </NavLink>
+
+          {/* Instructor Dashboard */}
+          {(userData?.role === "Instructor" || userData?.role === "Admin") && (
+            <NavLink
+              to="/instructor/dashboard"
+              className={({ isActive }) =>
+                isActive ? "nav-link active-link" : "nav-link"
+              }
+            >
+              Instructor Dashboard
+            </NavLink>
+          )}
 
           {/* Admin Dashboard */}
           {userData?.role === "Admin" && (

@@ -1,9 +1,15 @@
 import axios from "axios";
 
 const BASE_URL = "http://localhost:8080/api";
+const BASE_URL_FASTAPI = "http://localhost:8000";
 
 const api = axios.create({
   baseURL: BASE_URL,
+  withCredentials: true,
+});
+
+export const api_fastapi = axios.create({
+  baseURL: BASE_URL_FASTAPI,
   withCredentials: true,
 });
 

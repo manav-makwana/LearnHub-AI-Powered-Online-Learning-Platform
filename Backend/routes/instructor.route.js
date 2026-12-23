@@ -13,11 +13,13 @@ import {
 import validateSchema from "../Middleware/validateSchema.js";
 import { createCourseSchema } from "../../shared/validation/AddCourseSchema/courseSchemaBackend.js";
 import { editCourseSchema } from "../../shared/validation/EditCourseSchema/EditCourseSchemaBackend.js";
+import { restrictTo } from "../Middleware/restrictTo.js";
 
 // add new course route
 router.post(
   "/addcourse",
   verifytoken,
+  restrictTo("Instructor","Admin"),
   validateSchema(createCourseSchema),
   WrapAsync(addcourse),
 );
@@ -26,23 +28,39 @@ router.post(
 router.delete(
   "/deletecourse/:id/:userid",
   verifytoken,
+  restrictTo("Instructor", "Admin"),
   WrapAsync(deletecourse),
 );
 
 // edit course route
-router.get("/editcourse/:id", verifytoken, WrapAsync(editcourseinfo));
+router.get(
+  "/editcourse/:id",
+  verifytoken,
+  restrictTo("Instructor", "Admin"),
+  WrapAsync(editcourseinfo),
+);
 
 router.put(
   "/editcourse/:id",
   verifytoken,
+  restrictTo("Instructor", "Admin"),
   validateSchema(editCourseSchema),
   WrapAsync(editcourse),
 );
 
 // get user route
-router.get("/user/:id", verifytoken, WrapAsync(instructorinfo));
+router.get(
+  "/user/:id",
+  verifytoken,
+  restrictTo("Instructor", "Admin"),
+  WrapAsync(instructorinfo),
+);
 
-router.post("/courseinfo", verifytoken, WrapAsync(courseAllDetail));
+router.post(
+  "/courseinfo",
+  verifytoken,
+  restrictTo("Instructor", "Admin"),
+  WrapAsync(courseAllDetail),
+);
 
 export default router;
- 

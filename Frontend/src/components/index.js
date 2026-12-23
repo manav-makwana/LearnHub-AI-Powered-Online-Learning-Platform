@@ -20,6 +20,10 @@ import AdminLayout from "./AdminLayout/AdminLayout";
 import AdminSideBar from "./AdminSideBar/AdminSideBar";
 import AdminHeader from "./AdminHeader/AdminHeader";
 import CourseContent from "./CourseContent/CourseContent";
+import Chatbot from "./chatbot/Chatbot";
+import RecommendedCourses from "./RecommendedCourses/RecommendedCourses";
+import Universal_chatbot from "./universal_chatbot/Universal_chatbot";
+import GlobalChatbot from "./GlobalChatbot/GlobalChatbot";
 
 export {
   Header,
@@ -43,5 +47,9 @@ export {
   AdminLayout,
   AdminSideBar,
   AdminHeader,
-  CourseContent
+  CourseContent,
+  Chatbot,
+  RecommendedCourses,
+  Universal_chatbot,
+  GlobalChatbot,
 };

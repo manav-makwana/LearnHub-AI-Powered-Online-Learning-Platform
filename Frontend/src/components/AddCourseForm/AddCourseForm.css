@@ -1,325 +1,578 @@
-/* GLOBAL */
-* {
+/* =========================================================
+   Add Course Form
+   ========================================================= */
+
+/* Base reset */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-fieldset {
-  border: none;
-  margin: 0;
-  padding: 0;
+.form-container,
+.form-container * {
+  font-family: inherit;
 }
 
 .form-container {
+  --form-primary: #2563eb;
+  --form-primary-hover: #1d4ed8;
+  --form-danger: #dc2626;
+  --form-success: #16a34a;
+  --form-text: #172033;
+  --form-muted: #667085;
+  --form-border: #d0d5dd;
+  --form-surface: #ffffff;
+  --form-soft-surface: #f8fafc;
+
   position: relative;
-  width: min(900px, 95%);
-  margin: 40px auto;
-  padding: 30px;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  width: min(960px, calc(100% - 32px));
+  margin: 36px auto;
+  padding: 28px;
+  color: var(--form-text);
+  background: var(--form-surface);
+  border: 1px solid #eaecf0;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.08);
 }
 
-/* TITLE */
-.form-title {
+.form-container fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Step content */
+.step1,
+.step2 {
+  padding: 12px;
+}
+
+.form-title,
+.coursesectionH {
+  margin: 0 0 28px;
+  color: var(--form-text);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
   text-align: center;
-  font-size: 25px;
+}
+
+.coursesectionH {
+  font-size: 24px;
+}
+
+/* Form fields */
+.addform-group {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
   margin-bottom: 20px;
 }
 
-/* FORM GROUP */
-.addform-group {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 18px;
-}
-
 .addform-group label {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  color: #344054;
+  font-size: 14px;
   font-weight: 600;
-  color: black;
 }
 
-/* INPUT + SELECT FIX */
 .addform-group input,
 .addform-group select,
+.addform-group textarea,
 .sectioninput,
 .sectionvideo {
   width: 100%;
-  padding: 12px;
-  border: 1px solid #d0d5dd;
-  border-radius: 8px;
-  font-size: 15px;
+  min-width: 0;
+  padding: 12px 14px;
+  color: var(--form-text);
   background: #fff;
-  transition: 0.2s;
+  border: 1px solid var(--form-border);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.addform-group textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.addform-group input::placeholder,
+.addform-group textarea::placeholder,
+.sectioninput::placeholder,
+.sectionvideo::placeholder {
+  color: #98a2b3;
 }
 
 .addform-group input:focus,
 .addform-group select:focus,
+.addform-group textarea:focus,
 .sectioninput:focus,
 .sectionvideo:focus {
   outline: none;
-  border-color: #479df9;
-  box-shadow: 0 0 0 3px rgba(71, 157, 249, 0.2);
+  border-color: var(--form-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
 }
 
-/* BUTTON */
-.submit-btn,
-.nextform-btn,
-.prevform-btn,
-.backform-btn {
-  min-height: 44px;
-  padding: 10px 18px;
-  border: none;
+.addform-group select:disabled,
+.addform-group input:disabled,
+.addform-group textarea:disabled,
+.sectioninput:disabled,
+.sectionvideo:disabled {
+  cursor: not-allowed;
+  background: #f2f4f7;
+}
+
+.addform-group input[type="file"],
+.sectionvideo[type="file"] {
+  padding: 8px;
+  cursor: pointer;
+}
+
+.addform-group input[type="file"]::file-selector-button,
+.sectionvideo[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 10px;
+  color: #344054;
+  background: #f2f4f7;
+  border: 0;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 14px;
-  background-color: #479df9;
-  color: white;
 }
 
-.submit-btn:hover,
-.nextform-btn:hover,
-.prevform-btn:hover,
-.backform-btn:hover {
-  background-color: #007bff;
-}
-
-.submit-btn:disabled,
-.nextform-btn:disabled,
-.prevform-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-/* ROW */
+/* Two-column field rows */
 .form-row {
   display: flex;
-  gap: 10px;
+  gap: 16px;
+  align-items: flex-start;
 }
 
 .form-row .addform-group {
-  flex: 1;
+  min-width: 0;
 }
 
-.coursesectionH {
-  text-align: center;
-  font-size: 30px;
-  margin-bottom: 20px;
-}
-
-/* NAV BUTTONS */
-.formbuttons {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 20px 0;
-}
-
-/* SECTION BOX */
-/* SECTION BOX */
-.section-box {
-  border: 1px solid #e5e7eb;
-  padding: 20px;
-  border-radius: 12px;
-  margin-bottom: 25px;
-  background: #f8fbff;
-}
-
-.section-header {
-  display: flex;
-  gap: 15px;
-  align-items: center;
-  margin-bottom: 15px;
-}
-
-/* SECTION TITLE */
-.sectioninput {
-  width: 100%;
-  padding: 14px;
-  font-size: 16px;
-  font-weight: 600;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  flex: 1;
-}
-
-/* VIDEO ROW */
-.video-row {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  background: #fff;
-  padding: 14px;
-  border-radius: 10px;
-  margin-top: 12px;
-  border: 1px solid #ececec;
-}
-
-/* VIDEO INPUTS */
-.sectionvideo {
-  flex: 1;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 14px;
-  background: #fff;
-}
-
-/* FILE INPUT FIX */
-.sectionvideo[type="file"] {
-  padding: 6px;
-}
-
-/* DELETE SECTION BUTTON */
-.secdelete-btn {
-  padding: 10px 16px;
-  border: none;
-  border-radius: 6px;
-  background-color: #ff4d4f;
-  color: white;
-  cursor: pointer;
-  font-size: 16px;
-  font-weight: 600;
-  min-width: 90px;
-  height: 45px;
-  transition: 0.2s ease;
-}
-
-.section-title-wrapper {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.video-input-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.secdelete-btn:hover {
-  background-color: #bb2d3b;
-}
-
-.secIndex,
-.videoIndex {
-  font-weight: 700;
-  font-size: 18px;
-}
-
-.secdelete-btn:disabled,
-.vidremove-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-/* REMOVE VIDEO BUTTON */
-.vidremove-btn {
-  padding: 10px 14px;
-  border: none;
-  border-radius: 6px;
-  background-color: #ff4d4f;
-  color: white;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  min-width: 90px;
-  height: 42px;
-  transition: 0.2s ease;
-}
-
-.vidremove-btn:hover {
-  background-color: #d9363e;
-}
-
-/* ADD VIDEO BUTTON */
-.addbutton {
-  margin-top: 10px;
-  margin-bottom: 10px;
-  padding: 8px 14px;
-  border: none;
-  border-radius: 6px;
-  background-color: #28a745;
-  color: white;
-  cursor: pointer;
-  font-size: 18px;
-}
-
-.addbutton:hover {
-  background-color: #218838;
-}
-
-.addbutton:disabled {
-  cursor: not-allowed;
-}
-
-/* ADD SECTION BUTTON */
-.addsection {
-  padding: 10px 16px;
-  border-radius: 6px;
-  border: none;
-  background-color: #6c757d;
-  color: white;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-.addsection:hover {
-  background-color: #5a6268;
-}
-
-.loading-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(2px);
-  z-index: 100;
-  border-radius: 12px;
-}
-
-.step1,
-.step2 {
-  padding: 20px;
-}
-
-.input-error {
-  border-color: #e63946 !important;
-  box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.15);
+/* Validation */
+.input-error,
+.input-error:focus {
+  border-color: var(--form-danger) !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
 }
 
 .error {
   display: block;
   width: 100%;
-  color: #e63946;
-  font-size: 13px;
+  margin: 6px 0 0;
+  color: var(--form-danger);
+  font-size: 12px;
   font-weight: 500;
-  margin-top: 5px;
-  line-height: 1.3;
+  line-height: 1.45;
 }
 
-/* RESPONSIVE */
-@media (max-width:768px){
+/* Form navigation */
+.formbuttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 12px 8px;
+}
 
-  .form-container{
-    width:95%;
-    padding:20px;
+.submit-btn,
+.nextform-btn,
+.prevform-btn,
+.backform-btn,
+.secdelete-btn,
+.vidremove-btn,
+.addbutton,
+.addsection {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.submit-btn,
+.nextform-btn {
+  color: #fff;
+  background: var(--form-primary);
+}
+
+.submit-btn:hover,
+.nextform-btn:hover {
+  background: var(--form-primary-hover);
+}
+
+.prevform-btn,
+.backform-btn {
+  color: #344054;
+  background: #fff;
+  border-color: var(--form-border);
+}
+
+.prevform-btn:hover,
+.backform-btn:hover {
+  background: #f9fafb;
+  border-color: #98a2b3;
+}
+
+.submit-btn:disabled,
+.nextform-btn:disabled,
+.prevform-btn:disabled,
+.backform-btn:disabled,
+.secdelete-btn:disabled,
+.vidremove-btn:disabled,
+.addbutton:disabled,
+.addsection:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Course sections */
+.section-box {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: var(--form-soft-surface);
+  border: 1px solid #e4e7ec;
+  border-radius: 12px;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.secIndex,
+.videoIndex {
+  display: inline-flex;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.section-title-wrapper,
+.video-input-group {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.sectioninput {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.secdelete-btn,
+.vidremove-btn {
+  flex-shrink: 0;
+  color: #b42318;
+  background: #fff;
+  border-color: #fecdca;
+}
+
+.secdelete-btn:hover,
+.vidremove-btn:hover {
+  background: #fef3f2;
+  border-color: #fda29b;
+}
+
+/* Lecture video rows */
+.video-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+}
+
+.videoIndex {
+  margin-top: 4px;
+  color: #475467;
+  background: #f2f4f7;
+  border-color: #eaecf0;
+}
+
+.sectionvideo {
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.vidremove-btn {
+  min-height: 40px;
+  margin-top: 1px;
+  font-size: 13px;
+}
+
+/* Add section / video actions */
+.addbutton,
+.addsection {
+  color: #fff;
+  background: var(--form-success);
+}
+
+.addbutton:hover,
+.addsection:hover {
+  background: #15803d;
+}
+
+.addbutton {
+  margin: 4px 0 10px;
+}
+
+.addsection {
+  margin-top: 10px;
+}
+
+/* Loading state */
+.loading-overlay {
+  position: absolute;
+  z-index: 100;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.68);
+  border-radius: 16px;
+  backdrop-filter: blur(2px);
+  cursor: wait;
+}
+
+/* Keyboard accessibility */
+.form-container button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+  outline-offset: 2px;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+  .form-container {
+    width: calc(100% - 24px);
+    margin: 20px auto;
+    padding: 16px;
   }
 
-  .form-row,
-  .section-header,
-  .video-row,
-  .formbuttons{
-    flex-direction:column;
+  .step1,
+  .step2 {
+    padding: 8px 2px;
+  }
+
+  .form-title,
+  .coursesectionH {
+    margin-bottom: 22px;
+    font-size: 22px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .form-row .addform-group {
+    width: 100%;
+  }
+
+  .section-box {
+    padding: 14px;
+  }
+
+  .section-header {
+    flex-wrap: wrap;
+  }
+
+  .section-title-wrapper {
+    flex-basis: calc(100% - 48px);
+  }
+
+  .secdelete-btn {
+    width: 100%;
+    margin-left: 46px;
+  }
+
+  .video-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .video-input-group {
+    grid-column: 2;
+    width: 100%;
+  }
+
+  .vidremove-btn {
+    grid-column: 2;
+    width: 100%;
+  }
+
+  .formbuttons {
+    margin: 20px 2px 4px;
   }
 
   .submit-btn,
   .nextform-btn,
   .prevform-btn,
   .backform-btn,
-  .secdelete-btn,
-  .vidremove-btn,
   .addbutton,
-  .addsection{
-    width:100%;
+  .addsection {
+    width: 100%;
+  }
+}
+
+/* Upload progress container */
+.upload-progress-container {
+  width: 100%;
+  margin: 20px 0;
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.upload-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.upload-progress-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.upload-progress-header span {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.upload-progress-track,
+.upload-file-track {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  background: #e2e8f0;
+  border-radius: 20px;
+}
+
+.upload-progress-fill,
+.upload-file-fill {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 20px;
+  transition: width 0.2s ease;
+}
+
+.upload-status {
+  margin: 12px 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.upload-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.upload-file-item {
+  width: 100%;
+}
+
+.upload-file-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.upload-file-name {
+  overflow: hidden;
+  color: #334155;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-file-percentage {
+  flex-shrink: 0;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.upload-file-track {
+  height: 6px;
+}
+
+.upload-file-fill {
+  background: #16a34a;
+}
+
+@media (max-width: 600px) {
+  .upload-progress-container {
+    padding: 14px;
+  }
+
+  .upload-progress-header h3 {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-container {
+    width: calc(100% - 16px);
+    margin: 12px auto;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .form-title,
+  .coursesectionH {
+    font-size: 20px;
+  }
+
+  .section-box {
+    padding: 12px;
+  }
+
+  .formbuttons {
+    flex-direction: column;
+  }
+
+  .formbuttons button {
+    width: 100%;
   }
 }

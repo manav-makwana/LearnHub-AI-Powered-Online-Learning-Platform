@@ -1,4 +1,11 @@
-import Course from "../Models/course.js";
+import {
+  getAllCourse,
+  getCourse,
+  getOneCourse,
+  getPage,
+  recommendedCourses,
+  popularcourses,
+} from "../services/course.service.js";
 
 export const allcourse = async (req, res) => {
   try {
@@ -11,56 +18,43 @@ export const allcourse = async (req, res) => {
       limit = 15,
     } = req.query;
 
-    let filter = {};
+    const result = await getAllCourse({
+      search,
+      category,
+      subcategory,
+      sort,
+      page,
+      limit,
+    });
 
-    if (category) filter.category = { $regex: category, $options: "i" };
-    if (subcategory)
-      filter.subCategory = { $regex: subcategory, $options: "i" };
-    if (search) {
-      filter.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { created_by: { $regex: search, $options: "i" } },
-        { category: { $regex: search, $options: "i" } },
-        { subCategory: { $regex: search, $options: "i" } },
-        { mainContent: { $regex: search, $options: "i" } },
-        { language: { $regex: search, $options: "i" } },
-      ];
-    }
-
-    const sortOption =
-      req.query.sort === "price_asc"
-        ? { Dprice: 1 }
-        : req.query.sort === "price_desc"
-          ? { Dprice: -1 }
-          : { createdAt: -1 };
-
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-    const courses = await Course.find(filter)
-      .select("title image description Oprice Dprice created_by mainContent")
-      .sort(sortOption)
-      .skip(skip)
-      .limit(parseInt(limit))
-      .lean();
-    const total = await Course.countDocuments(filter);
-
-    res.status(200).json({ courses, total });
+    return res
+      .status(result.statusCode)
+      .json({ courses: result.courses, total: result.total });
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: error.message });
+    console.error("server side fetch all course error", error);
+
+    return res.status(500).json({ message: error.message });
   }
 };
 
 export const showcourse = async (req, res) => {
   try {
     const { id } = req.params;
-    const fetchcourse = await Course.findById(id).populate({
-      path: "reviews",
-      populate: { path: "author" },
-    });
-    res.send(fetchcourse);
+
+    const result = await getOneCourse(id);
+
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: result.success,
+        message: result.message,
+      });
+    }
+
+    return res.status(result.statusCode).json(result.fetchcourse);
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: error.message });
+    console.error("server side fetch one course error", error);
+
+    return res.status(500).json({ message: error.message });
   }
 };
 
@@ -70,33 +64,78 @@ export const getpages = async (req, res) => {
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
-    const fetchdata = await Course.find({})
-      .select("title image description Oprice Dprice created_by mainContent")
-      .skip(skip)
-      .limit(parseInt(limit))
-      .lean();
+    const result = await getPage({ limit, page, skip });
 
-    const total = await Course.countDocuments();
+    if (!result.success) {
+      res.status(result.statusCode).json({
+        message: result.message,
+        success: result.success,
+      });
+    }
 
-    res.status(200).json({
-      fetchdata,
-      total,
+    res.status(result.statusCode).json({
+      fetchdata: result.fetchdata,
+      total: result.total,
     });
   } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      message: error.message,
-    });
+    console.error("server side fetch page error", error);
+
+    return res.status(500).json({ message: error.message });
   }
 };
 
 export const getcourse = async (req, res) => {
   try {
     const { id } = req.params;
-    const fetchcourse = await Course.findById(id);
-    res.status(200).json(fetchcourse);
+
+    const result = await getCourse(id);
+
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: result.success,
+        message: result.message,
+      });
+    }
+
+    return res.status(result.statusCode).json(result.fetchcourse);
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: error.message });
+    console.error("server side  get course error", error);
+
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+export const getRecommendedCourses = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+    const userId = req.user._id;
+
+    const result = await recommendedCourses(courseId, userId);
+
+    console.log(result);
+
+    if (!result.success) {
+      return res.status(result.statusCode).json({
+        success: result.success,
+        message: result.message,
+      });
+    }
+
+    return res.status(result.statusCode).json(result.recommendedcourses);
+  } catch (error) {
+    console.error("server side course recommended error", error);
+
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+export const getpopularcourses = async (req, res) => {
+  try {
+    const result = await popularcourses();
+    return res.status(result.statusCode).json(result.popularcourses);
+  } catch (error) {
+    console.error("server side course recommended error", error);
+
+    return res.status(500).json({ message: error.message });
   }
 };

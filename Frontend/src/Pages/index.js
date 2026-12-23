@@ -10,11 +10,16 @@ import Login from "./Login/Login";
 import Profile from "./Profile/Profile";
 import UpdateProfileForm from "./UpdateProfileForm/UpdateProfileForm";
 
-// buy course page
-import VerifyOtpThenPassword from "./PurchasePage/VerifyOtpThenPassword";
-
 // watch course page
 import WatchCourse from "./Watchcoures/WatchCourse";
+
+// course video summary page
+
+import Summary from "./Watchcoures/Summary";
+
+// course video note page
+
+import Notes from "./Watchcoures/Notes";
 
 // wishlist page
 import Wishlist from "./wishlist/Wishlist";
@@ -34,9 +39,13 @@ import History from "./History/History";
 // cart page
 import Cart from "./Cart/Cart";
 
-import CartPurchase from "./CartPurchase/CartPurchase";
-
 import NotFound from "./NotFound/NotFound";
+
+// No Internet Page
+import NoInternetPage from "./NoInternetPage/NoInternetPage";
+
+// topcourse page
+import Topcourse from "./Topcourse/Topcourse";
 
 export {
   Home,
@@ -46,7 +55,6 @@ export {
   Signup,
   Login,
   Profile,
-  VerifyOtpThenPassword,
   WatchCourse,
   UpdateProfileForm,
   Wishlist,
@@ -56,6 +64,9 @@ export {
   EditUserForm,
   History,
   Cart,
-  CartPurchase,
-  NotFound
+  NotFound,
+  Summary,
+  Notes,
+  NoInternetPage,
+  Topcourse,
 };

@@ -12,67 +12,81 @@ export default function AllUser() {
   const userData = useSelector((state) => state.auth.userData);
   const [searchparams, setSearchParams] = useSearchParams();
   const search = searchparams.get("search");
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
   const navigate = useNavigate();
 
+  const pageRef = useRef(1);
+  const isFetchingRef = useRef(false);
+  const hasMoreRef = useRef(true);
+  const lastRequestedScrollRef = useRef(0);
+
   const fetchalluser = async (pageNumber = 1) => {
+    if (isFetchingRef.current || (!hasMoreRef.current && pageNumber > 1)) {
+      return;
+    }
+
+    // Lock immediately
+    isFetchingRef.current = true;
+    pageRef.current = pageNumber;
+
     setLoading(true);
+
     try {
-      const res = await axios.get("http://localhost:8080/api/admin/alluser", {
+      const res = await api.get("/admin/alluser", {
         params: {
           search: search || undefined,
           page: pageNumber,
           limit: 15,
         },
-        withCredentials: true,
       });
 
       const newUsers = res.data.alluser;
 
-      setAllUser((prev) => {
-        const updatedUser =
-          pageNumber === 1 ? newUsers : [...prev, ...newUsers];
+      setAllUser((prev) =>
+        pageNumber === 1 ? newUsers : [...prev, ...newUsers],
+      );
 
-        setHasMore(updatedUser.length < res.data.total);
-        return updatedUser;
-      });
+      hasMoreRef.current = pageNumber * 15 < res.data.total;
+
+      lastRequestedScrollRef.current = window.scrollY;
     } catch (error) {
       console.log(error);
+
+      // Allow retry if request fails
+      pageRef.current = pageNumber - 1;
     } finally {
+      isFetchingRef.current = false;
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    setPage(1);
+    pageRef.current = 0;
+    hasMoreRef.current = true;
+    lastRequestedScrollRef.current = 0;
+
     setAllUser([]);
+
     fetchalluser(1);
   }, [search]);
 
   useEffect(() => {
-    if (page > 1) {
-      fetchalluser(page);
-    }
-  }, [page]);
-
-  const loadingRef = useRef(false);
-  const hasMoreRef = useRef(true);
-
-  useEffect(() => {
-    loadingRef.current = loading;
-    hasMoreRef.current = hasMore;
-  }, [loading, hasMore]);
-
-  useEffect(() => {
     const handleScroll = () => {
+      const scrollPosition = window.innerHeight + window.scrollY;
+
+      const documentHeight = document.documentElement.scrollHeight;
+
+      const reachedBottom = scrollPosition >= documentHeight - 200;
+
+      const scrolledFurther =
+        window.scrollY > lastRequestedScrollRef.current + 50;
+
       if (
-        window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight / 2 &&
-        !loadingRef.current &&
+        reachedBottom &&
+        scrolledFurther &&
+        !isFetchingRef.current &&
         hasMoreRef.current
       ) {
-        setPage((prev) => prev + 1);
+        fetchalluser(pageRef.current + 1);
       }
     };
 
@@ -81,7 +95,7 @@ export default function AllUser() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [search]);
 
   const deleteuser = async (userid) => {
     const deleteconfirm = confirm("Are you sure to delete user");
@@ -110,7 +124,7 @@ export default function AllUser() {
     }
   };
 
-  if (loading && page === 1) {
+  if (loading) {
     return (
       <div className="loading-page">
         <h1>Loading Users...</h1>
@@ -217,7 +231,7 @@ export default function AllUser() {
           </div>
         ))}
       </div>
-      {loading && page > 1 && (
+      {loading && pageRef.current > 1 && (
         <div className="loading-more">Loading more users...</div>
       )}
     </div>

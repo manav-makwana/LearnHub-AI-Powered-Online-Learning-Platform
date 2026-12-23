@@ -1,61 +1,27 @@
-import Cart from "../Models/cart.js";
-import Course from "../Models/course.js";
-import User from "../Models/user.js";
+import {
+  addCart,
+  removeInCart,
+  cartStatus,
+  retriveCart,
+} from "../services/cart.service.js";
 
 export const addToCart = async (req, res) => {
   try {
     const { courseId } = req.params;
     const userId = req.user.id;
 
-    // Check course exists
-    const course = await Course.findById(courseId);
+    const result = await addCart(courseId, userId);
 
-    if (!course) {
-      return res.status(404).json({
-        success: false,
-        message: "Course not found.",
-      });
-    }
-
-    // Create cart if doesn't exist
-    let cart = await Cart.findOne({ user: userId });
-
-    if (!cart) {
-      cart = await Cart.create({
-        user: userId,
-        courses: [],
-      });
-    }
-
-    // Check already in cart
-    const exists = cart.courses.some(
-      (item) => item.course.toString() === courseId,
-    );
-
-    if (exists) {
-      return res.status(400).json({
-        success: false,
-        message: "Course already in cart.",
-      });
-    }
-
-    cart.courses.push({
-      course: courseId,
-    });
-
-    await cart.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Course added to cart.",
-      cart,
+    return res.status(result.statusCode).json({
+      success: result.success,
+      message: result.message,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Add Cart Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Server Error",
+      message: "Internal server error.",
     });
   }
 };
@@ -65,32 +31,18 @@ export const removeFromCart = async (req, res) => {
     const { courseId } = req.params;
     const userId = req.user.id;
 
-    const cart = await Cart.findOne({ user: userId });
+    const result = await removeInCart(courseId, userId);
 
-    if (!cart) {
-      return res.status(404).json({
-        success: false,
-        message: "Cart not found.",
-      });
-    }
-
-    cart.courses = cart.courses.filter(
-      (item) => item.course.toString() !== courseId,
-    );
-
-    await cart.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Course removed from cart.",
-      cart,
+    return res.status(result.statusCode).json({
+      success: result.success,
+      message: result.message,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Remove Cart Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Server Error",
+      message: "Internal server error.",
     });
   }
 };
@@ -100,98 +52,34 @@ export const getCartStatus = async (req, res) => {
     const { courseId } = req.params;
     const userId = req.user.id;
 
-    const cart = await Cart.findOne({ user: userId });
+    const result = await cartStatus(courseId, userId);
 
-    if (!cart) {
-      return res.status(200).json({
-        success: true,
-        inCart: false,
-      });
-    }
-
-    const inCart = cart.courses.some(
-      (item) => item.course.toString() === courseId,
-    );
-
-    return res.status(200).json({
-      success: true,
-      inCart,
+    return res.status(result.statusCode).json({
+      success: result.success,
+      inCart: result.inCart,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Cart Status Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Server Error",
+      message: "Internal server error.",
     });
   }
 };
 
 export const getCart = async (req, res) => {
   try {
-    const cart = await Cart.findOne({ user: req.user.id }).populate({
-      path: "courses.course",
-      select: "title image created_by Dprice Oprice",
-    });
+    const userId = req.user.id;
 
-    return res.status(200).json({
-      success: true,
-      cart: cart || { courses: [] },
-    });
-  } catch (error) {
-    console.log(error);
+    const result = await retriveCart(userId);
 
-    return res.status(500).json({
-      success: false,
-      message: "Server Error",
-    });
-  }
-};
-
-export const removeCart = async (req, res) => {
-  try {
-    const { userid } = req.params;
-
-    console.log(userid);
-
-    const cart = await Cart.findOne({
-      user: userid,
-    });
-
-    const user = await User.findById(userid);
-
-    if (!cart) {
-      return res.status(404).json({
-        success: false,
-        message: "cart not found .",
-      });
-    }
-
-    console.log(user);
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "user not found .",
-      });
-    }
-
-    for (const courseId of cart.courses) {
-      user.courses.push(courseId);
-    }
-
-    await user.save();
-
-    cart.courses = [];
-
-    await cart.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Course removed from cart successfully.",
+    return res.status(result.statusCode).json({
+      success: result.success,
+      cart: result.cart,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Get Cart Error:", error);
 
     return res.status(500).json({
       success: false,

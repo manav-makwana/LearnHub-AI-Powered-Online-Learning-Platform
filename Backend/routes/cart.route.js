@@ -7,7 +7,6 @@ import {
   removeFromCart,
   getCartStatus,
   getCart,
-  removeCart,
 } from "../controllers/cart.controller.js";
 
 router.post("/add/:courseId", verifytoken, WrapAsync(addToCart));
@@ -17,7 +16,5 @@ router.delete("/remove/:courseId", verifytoken, WrapAsync(removeFromCart));
 router.get("/status/:courseId", verifytoken, WrapAsync(getCartStatus));
 
 router.get("/", verifytoken, WrapAsync(getCart));
-
-router.delete("/removecart/:userid", removeCart);
 
 export default router;
