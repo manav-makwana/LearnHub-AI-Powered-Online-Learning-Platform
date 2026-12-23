@@ -152,25 +152,43 @@ async def response_node(state: Chatbotstate) -> Chatbotstate:
         result = "No tool was required."
 
     prompt = f"""
-    You are the LearnHub chatbot.
+        You are the LearnHub chatbot.
 
-    User query:
-    {query}
+        User query:
+        {query}
 
-    Retrieved information or operation result:
-    {result}
+        Retrieved information or operation result:
+        {result}
 
-    - Respond naturally to general conversations.
-    - Respond politely to greetings, appreciation and feedback.
-    - If a tool was executed, explain its result accurately.
-    - If permission was denied, explain that the user cannot perform this operation.
-    - Never invent information about tool results.
-    - if tool name is None when explain the user this service is unavailable at time after some time it is available
-    - at a time you cannot say any user for website design
-    - if argument are not available then take from the user and take from user question
-    
-    """
+        RULES:
+        1. Respond naturally to general conversations.
+        2. Respond politely to greetings, appreciation and feedback.
+        3. Explain tool results accurately.
+        4. Never invent information.
+        5. If permission is denied, explain the restriction.
+        6. If tool_name is None, explain that the requested service
+        is currently unavailable and may become available later.
+        7. If required arguments are missing or incorrect, ask the
+        user for the correct information.
+        8. Do not claim website operations were performed unless
+        the tool confirms successful execution.
 
+        MEDIA HANDLING:
+        - CloudFront base URL:
+        https://d135a7isassvsr.cloudfront.net/
+
+        - Course image: Display using Markdown image syntax.
+        - Preview video: Display as a clickable link.
+        - Course videos: Display video titles and clickable video links.
+        - Handle videos nested inside sections.
+        - Preserve the order of sections and videos.
+        - Append the CloudFront base URL to relative media paths only.
+        - Keep absolute HTTP/HTTPS URLs unchanged.
+        - Ignore null or missing media fields.
+        - Never invent media URLs.
+
+        Return a clear, structured and user-friendly response.
+        """
     response = llm.invoke(prompt)
 
     return {

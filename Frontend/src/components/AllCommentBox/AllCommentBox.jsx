@@ -160,7 +160,7 @@ export default function AllCommentBox({
                 </div>
               </div>
 
-              {review.author._id.toString() === userData?._id.toString() && (
+              {review?.author?._id?.toString() === userData?._id?.toString() && (
                 <>
                   <button
                     className="delete-btn2"

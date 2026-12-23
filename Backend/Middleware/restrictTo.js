@@ -6,7 +6,8 @@ export const restrictTo = (...allowedRoles) => {
         message: "Authentication required",
       });
     }
-
+    console.log(allowedRoles);
+    
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,

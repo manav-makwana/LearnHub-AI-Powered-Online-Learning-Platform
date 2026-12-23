@@ -7,6 +7,9 @@ Fastapi_Backend/chroma_db
 Fastapi_Backend/video_rag.db
 Fastapi_Backend/video_rag.db-shm
 Fastapi_Backend/video_rag.db-wal
+Fastapi_Backend/chatbot.db
+Fastapi_Backend/chatbot.db-shm
+Fastapi_Backend/chatbot.db-wal
 
 # Environment files
 Frontend/.env
@@ -22,4 +25,4 @@ Backend/dist/
 
 # OS files
 .DS_Store
-Thumbs.db
+Thumbs.db   

@@ -846,3 +846,13 @@
 .ai-row .message td:nth-child(3) {
   min-width: 190px;
 }
+
+.chat-course-image {
+  width: 160px;
+  max-width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+  margin: 8px 0;
+}

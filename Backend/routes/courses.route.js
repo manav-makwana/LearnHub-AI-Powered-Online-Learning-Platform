@@ -24,7 +24,7 @@ router.get("/getpages", WrapAsync(getpages));
 router.get("/getcourse/:id", verifytoken, WrapAsync(getcourse));
 
 // populer courses of all time platform
-router.get("/popularcourses", verifytoken, WrapAsync(getpopularcourses));
+router.get("/popularcourses", WrapAsync(getpopularcourses));
 
 // paricular course recommended courses
 router.get(

@@ -37,7 +37,7 @@ export default function Universal_chatbot({ conversation_id, onClose }) {
     try {
       const response = await api_fastapi.post("/chatbot/ask", {
         question: userMessage,
-        conversation_id:conversation_id,
+        conversation_id: conversation_id,
       });
 
       setMessages((prev) => [
@@ -140,6 +140,16 @@ export default function Universal_chatbot({ conversation_id, onClose }) {
                         <a {...props} target="_blank" rel="noopener noreferrer">
                           {children}
                         </a>
+                      );
+                    },
+                    img({ src, alt }) {
+                      return (
+                        <img
+                          src={src}
+                          alt={alt || "Course image"}
+                          className="chat-course-image"
+                          loading="lazy"
+                        />
                       );
                     },
                   }}
